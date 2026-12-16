@@ -1,0 +1,1622 @@
+{
+  "project_id": "project-c",
+  "project_label": "Project C：大型数据中心 10kV→0.4kV→UPS→列头柜全套施工图",
+  "source_file": "project-c.dxf",
+  "stats": {
+    "total_entities": 84339,
+    "total_texts": 19192,
+    "total_sheets": 63,
+    "power_sld_count": 52,
+    "filtered_out_count": 11,
+    "deduped_frames": 75,
+    "rescued_frameless_sheets": 0,
+    "orphan_annotations": 8,
+    "category_breakdown": {
+      "安装大样图": 5,
+      "图纸目录": 2,
+      "设计说明/图例": 3,
+      "配电系统图": 51,
+      "电缆/回路清册": 1,
+      "设备/材料表": 1
+    }
+  },
+  "overview_png": "renders/project-c/overview.png",
+  "project_qa": [
+    {
+      "severity": "info",
+      "code": "OVERLAPPING_FRAMES_DEDUPED",
+      "message": "自动识别并去重了 75 个重叠图框（含双层内外框或批量打印插件 yct 框），防止同一子图重复拆分。"
+    },
+    {
+      "severity": "warning",
+      "code": "ORPHAN_ANNOTATIONS_OUTSIDE_FRAMES",
+      "message": "发现 8 条图框外游离批注（如 ['0105', '液冷机房修改列头取电位置']），已隔离防止污染配电系统图解析。"
+    },
+    {
+      "severity": "warning",
+      "code": "CATALOG_COUNT_MISMATCH",
+      "message": "图纸目录页共列出 107 个图号，当前 CAD 文件实拆 63 张子图（可能存在分册未放入或目录未更新），建议人工核对缺失图纸。"
+    }
+  ],
+  "sheets": [
+    {
+      "sheet_id": "project-c-S01",
+      "index": 1,
+      "doc_no": "JSD-EP009-DE-01",
+      "title": "垂直桥架穿楼板安装大样图",
+      "category": "detail_install",
+      "category_label": "安装大样图",
+      "selected_for_topology": false,
+      "human_review_status": "needs_review",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4260998.9,
+        -1055541.8,
+        -4176898.9,
+        -996141.8
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 9,
+      "qa_flags": [
+        "low_text_density"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S02",
+      "index": 2,
+      "doc_no": "JSD-EP009-DE-02",
+      "title": "安装与接地大样图 #02",
+      "category": "detail_install",
+      "category_label": "安装大样图",
+      "selected_for_topology": false,
+      "human_review_status": "needs_review",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4167119.1,
+        -1055541.8,
+        -4083019.0,
+        -996141.8
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 54,
+      "qa_flags": [
+        "missing_title_inferred_detail"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S03",
+      "index": 3,
+      "doc_no": "JSD-EP009-DE-03",
+      "title": "金属线槽水平安装大样图",
+      "category": "detail_install",
+      "category_label": "安装大样图",
+      "selected_for_topology": false,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4072937.5,
+        -1055541.8,
+        -3988837.5,
+        -996141.8
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 219,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S04",
+      "index": 4,
+      "doc_no": "JSD-EP009-DE-04",
+      "title": "桥架安装大样图(一)",
+      "category": "detail_install",
+      "category_label": "安装大样图",
+      "selected_for_topology": false,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3958325.6,
+        -1055541.8,
+        -3874225.6,
+        -996141.8
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 218,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S05",
+      "index": 5,
+      "doc_no": "JSD-EP009-DE-05",
+      "title": "桥架安装大样图(二)",
+      "category": "detail_install",
+      "category_label": "安装大样图",
+      "selected_for_topology": false,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3844323.7,
+        -1055541.8,
+        -3760223.7,
+        -996141.8
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 32,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S06",
+      "index": 6,
+      "doc_no": "JSD-EP009-SL-50",
+      "title": "电源专业图纸目录（一）",
+      "category": "catalog",
+      "category_label": "图纸目录",
+      "selected_for_topology": false,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4358407.6,
+        -1159768.7,
+        -4274307.6,
+        -1100368.7
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 364,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S07",
+      "index": 7,
+      "doc_no": "JSD-EP009-LI-02",
+      "title": "电源专业图纸目录（二）",
+      "category": "catalog",
+      "category_label": "图纸目录",
+      "selected_for_topology": false,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4274307.6,
+        -1159768.7,
+        -4190207.6,
+        -1100368.7
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 152,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S08",
+      "index": 8,
+      "doc_no": "JSD-EP009-NO-01",
+      "title": "电源专业设计说明（一）",
+      "category": "notes",
+      "category_label": "设计说明/图例",
+      "selected_for_topology": false,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4161996.0,
+        -1159670.6,
+        -4077896.0,
+        -1100270.6
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 163,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S09",
+      "index": 9,
+      "doc_no": "JSD-EP009-NO-02",
+      "title": "电源专业设计说明（二）",
+      "category": "notes",
+      "category_label": "设计说明/图例",
+      "selected_for_topology": false,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4076076.8,
+        -1159670.6,
+        -3991976.7,
+        -1100270.6
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 162,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S10",
+      "index": 10,
+      "doc_no": "JSD-EP009-NO-03",
+      "title": "电源专业设计说明（三）",
+      "category": "notes",
+      "category_label": "设计说明/图例",
+      "selected_for_topology": false,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3990444.9,
+        -1159670.6,
+        -3906344.9,
+        -1100270.6
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 81,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S11",
+      "index": 11,
+      "doc_no": "JSD-EP009-SP-06",
+      "title": "列头柜配电干线图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4360434.7,
+        -1267159.4,
+        -4276334.7,
+        -1207759.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 630,
+      "qa_flags": [],
+      "preview_png": "renders/project-c/sheet_11.png"
+    },
+    {
+      "sheet_id": "project-c-S12",
+      "index": 12,
+      "doc_no": "JSD-EP009-SP-07",
+      "title": "列头柜配电干线图（二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4244278.5,
+        -1267159.4,
+        -4160178.5,
+        -1207759.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 646,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S13",
+      "index": 13,
+      "doc_no": "JSD-EP009-SY-01",
+      "title": "高压电缆表",
+      "category": "cable_schedule",
+      "category_label": "电缆/回路清册",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4128958.9,
+        -1267159.4,
+        -4044858.8,
+        -1207759.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 152,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S14",
+      "index": 14,
+      "doc_no": "JSD-EP009-NO-04",
+      "title": "电源专业设备、材料表",
+      "category": "material_table",
+      "category_label": "设备/材料表",
+      "selected_for_topology": false,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4026665.6,
+        -1267159.4,
+        -3942565.6,
+        -1207759.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 106,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S15",
+      "index": 15,
+      "doc_no": "JSD-EP009-SY-02",
+      "title": "10kV高压系统单线图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4360746.3,
+        -1348331.7,
+        -4276646.3,
+        -1288931.7
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 246,
+      "qa_flags": [],
+      "preview_png": "renders/project-c/sheet_15.png"
+    },
+    {
+      "sheet_id": "project-c-S16",
+      "index": 16,
+      "doc_no": "JSD-EP009-SY-03",
+      "title": "10kV高压系统单线图（二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4244243.4,
+        -1348331.7,
+        -4160143.3,
+        -1288931.7
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 254,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S17",
+      "index": 17,
+      "doc_no": "JSD-EP009-SY-04",
+      "title": "0.4kV配电系统单线图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4129813.5,
+        -1346875.6,
+        -4045713.4,
+        -1287475.6
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 86,
+      "qa_flags": [],
+      "preview_png": "renders/project-c/sheet_17.png"
+    },
+    {
+      "sheet_id": "project-c-S18",
+      "index": 18,
+      "doc_no": "JSD-EP009-SY-05",
+      "title": "0.4kV配电系统单线图（二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4028873.5,
+        -1348030.9,
+        -3944773.4,
+        -1288630.9
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 88,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S19",
+      "index": 19,
+      "doc_no": "JSD-EP009-SH-01",
+      "title": "10kV市电一段系统接线图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4359086.2,
+        -1423906.4,
+        -4274986.2,
+        -1364506.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 453,
+      "qa_flags": [],
+      "preview_png": "renders/project-c/sheet_19.png"
+    },
+    {
+      "sheet_id": "project-c-S20",
+      "index": 20,
+      "doc_no": "JSD-EP009-SH-02",
+      "title": "10kV市电二段系统接线图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4241745.1,
+        -1423906.4,
+        -4157645.1,
+        -1364506.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 440,
+      "qa_flags": [],
+      "preview_png": "renders/project-c/sheet_20.png"
+    },
+    {
+      "sheet_id": "project-c-S21",
+      "index": 21,
+      "doc_no": "JSD-EP009-SH-05",
+      "title": "直流屏系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A$C49af0060@空调设备",
+      "bbox_cad": [
+        -4130286.1,
+        -1425490.8,
+        -4046186.1,
+        -1366090.8
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 295,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S22",
+      "index": 22,
+      "doc_no": "JSD-EP009-SH-03",
+      "title": "10kV市电三段系统接线图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4359086.2,
+        -1509651.6,
+        -4274986.2,
+        -1450251.6
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 321,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S23",
+      "index": 23,
+      "doc_no": "JSD-EP009-SH-04",
+      "title": "10kV市电四段系统接线图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4241745.1,
+        -1509651.6,
+        -4157645.1,
+        -1450251.6
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 439,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S24",
+      "index": 24,
+      "doc_no": "JSD-EP009-SC-01",
+      "title": "电池开关箱原理图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A$C49af0060@空调设备",
+      "bbox_cad": [
+        -4359180.5,
+        -1579257.4,
+        -4275080.4,
+        -1519857.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 53,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S25",
+      "index": 25,
+      "doc_no": "JSD-EP009-SC-02",
+      "title": "电池开关箱原理图（二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A$C49af0060@空调设备",
+      "bbox_cad": [
+        -4243004.8,
+        -1579257.4,
+        -4158904.7,
+        -1519857.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 49,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S26",
+      "index": 26,
+      "doc_no": "JSD-EP009-SC-03",
+      "title": "电池开关箱原理图（三）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A$C49af0060@空调设备",
+      "bbox_cad": [
+        -4126874.9,
+        -1578758.2,
+        -4042774.9,
+        -1519358.2
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 131,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S27",
+      "index": 27,
+      "doc_no": "JSD-EP009-SL-01",
+      "title": "IT变压器低压系统接线图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4361711.0,
+        -1680701.0,
+        -4277610.9,
+        -1621301.0
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 346,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S28",
+      "index": 28,
+      "doc_no": "JSD-EP009-SL-02",
+      "title": "IT变压器低压系统接线图（二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4269189.4,
+        -1680619.9,
+        -4164089.4,
+        -1621219.9
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S29",
+      "index": 29,
+      "doc_no": "JSD-EP009-SL-03",
+      "title": "IT变压器低压系统接线图（三）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4136000.8,
+        -1680619.9,
+        -4030900.8,
+        -1621219.9
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S30",
+      "index": 30,
+      "doc_no": "JSD-EP009-SL-04",
+      "title": "IT变压器低压系统接线图（四）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4025275.5,
+        -1680628.2,
+        -3941175.5,
+        -1621228.2
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 341,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S31",
+      "index": 31,
+      "doc_no": "JSD-EP009-SL-17",
+      "title": "IT变压器低压系统接线图（十七）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3816493.9,
+        -1681171.7,
+        -3732393.9,
+        -1621771.7
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 347,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S32",
+      "index": 32,
+      "doc_no": "JSD-EP009-SL-18",
+      "title": "IT变压器低压系统接线图（十八）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3723972.4,
+        -1681090.7,
+        -3618872.4,
+        -1621690.7
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S33",
+      "index": 33,
+      "doc_no": "JSD-EP009-SL-19",
+      "title": "IT变压器低压系统接线图（十九）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3590783.8,
+        -1681090.7,
+        -3485683.8,
+        -1621690.7
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S34",
+      "index": 34,
+      "doc_no": "JSD-EP009-SL-20",
+      "title": "IT变压器低压系统接线图（二十）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3480058.5,
+        -1681099.0,
+        -3395958.5,
+        -1621699.0
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 342,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S35",
+      "index": 35,
+      "doc_no": "JSD-EP009-SL-05",
+      "title": "IT变压器低压系统接线图（五）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4361711.0,
+        -1753786.7,
+        -4277610.9,
+        -1694386.7
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 343,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S36",
+      "index": 36,
+      "doc_no": "JSD-EP009-SL-06",
+      "title": "IT变压器低压系统接线图（六）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4269189.4,
+        -1753705.6,
+        -4164089.4,
+        -1694305.6
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 373,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S37",
+      "index": 37,
+      "doc_no": "JSD-EP009-SL-07",
+      "title": "IT变压器低压系统接线图（七）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4136000.8,
+        -1753705.6,
+        -4030900.8,
+        -1694305.6
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 373,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S38",
+      "index": 38,
+      "doc_no": "JSD-EP009-SL-08",
+      "title": "IT变压器低压系统接线图（八）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4025275.5,
+        -1753713.9,
+        -3941175.5,
+        -1694313.9
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 346,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S39",
+      "index": 39,
+      "doc_no": "JSD-EP009-SL-21",
+      "title": "IT变压器低压系统接线图（二十一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3816493.9,
+        -1754257.4,
+        -3732393.9,
+        -1694857.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 343,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S40",
+      "index": 40,
+      "doc_no": "JSD-EP009-SL-22",
+      "title": "IT变压器低压系统接线图（二十二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3723972.4,
+        -1754176.4,
+        -3618872.4,
+        -1694776.4
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S41",
+      "index": 41,
+      "doc_no": "JSD-EP009-SL-23",
+      "title": "IT变压器低压系统接线图（二十三）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3590783.8,
+        -1754176.4,
+        -3485683.8,
+        -1694776.4
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S42",
+      "index": 42,
+      "doc_no": "JSD-EP009-SL-24",
+      "title": "IT变压器低压系统接线图（二十四）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3480058.5,
+        -1754184.7,
+        -3395958.5,
+        -1694784.7
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 346,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S43",
+      "index": 43,
+      "doc_no": "JSD-EP009-SL-09",
+      "title": "IT变压器低压系统接线图（九）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4361711.0,
+        -1854746.8,
+        -4277610.9,
+        -1795346.8
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 342,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S44",
+      "index": 44,
+      "doc_no": "JSD-EP009-SL-10",
+      "title": "IT变压器低压系统接线图（十）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4269189.4,
+        -1854665.7,
+        -4164089.4,
+        -1795265.7
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S45",
+      "index": 45,
+      "doc_no": "JSD-EP009-SL-11",
+      "title": "IT变压器低压系统接线图（十一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4136000.8,
+        -1854665.7,
+        -4030900.8,
+        -1795265.7
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S46",
+      "index": 46,
+      "doc_no": "JSD-EP009-SL-12",
+      "title": "IT变压器低压系统接线图（十二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4025275.5,
+        -1854674.0,
+        -3941175.5,
+        -1795274.0
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 345,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S47",
+      "index": 47,
+      "doc_no": "JSD-EP009-SL-25",
+      "title": "IT变压器低压系统接线图（二十五）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3816493.9,
+        -1854142.3,
+        -3732393.9,
+        -1794742.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 343,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S48",
+      "index": 48,
+      "doc_no": "JSD-EP009-SL-26",
+      "title": "IT变压器低压系统接线图（二十六）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3723972.4,
+        -1854061.2,
+        -3618872.4,
+        -1794661.2
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S49",
+      "index": 49,
+      "doc_no": "JSD-EP009-SL-27",
+      "title": "IT变压器低压系统接线图（二十七）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3590783.8,
+        -1854061.2,
+        -3485683.8,
+        -1794661.2
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S50",
+      "index": 50,
+      "doc_no": "JSD-EP009-SL-28",
+      "title": "IT变压器低压系统接线图（二十八）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3480058.5,
+        -1854069.6,
+        -3395958.5,
+        -1794669.6
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 346,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S51",
+      "index": 51,
+      "doc_no": "JSD-EP009-SL-13",
+      "title": "IT变压器低压系统接线图（十三）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4361711.0,
+        -1933377.9,
+        -4277610.9,
+        -1873977.9
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 347,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S52",
+      "index": 52,
+      "doc_no": "JSD-EP009-SL-14",
+      "title": "IT变压器低压系统接线图（十四）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4269189.4,
+        -1933296.9,
+        -4164089.4,
+        -1873896.9
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S53",
+      "index": 53,
+      "doc_no": "JSD-EP009-SL-15",
+      "title": "IT变压器低压系统接线图（十五）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4136000.8,
+        -1933296.9,
+        -4030900.8,
+        -1873896.9
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S54",
+      "index": 54,
+      "doc_no": "JSD-EP009-SL-16",
+      "title": "IT变压器低压系统接线图（十六）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4025275.5,
+        -1933305.2,
+        -3941175.5,
+        -1873905.2
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 342,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S55",
+      "index": 55,
+      "doc_no": "JSD-EP009-SL-29",
+      "title": "IT变压器低压系统接线图（二十九）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3816493.9,
+        -1932523.1,
+        -3732393.9,
+        -1873123.1
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 347,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S56",
+      "index": 56,
+      "doc_no": "JSD-EP009-SL-30",
+      "title": "IT变压器低压系统接线图（三十）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3723972.4,
+        -1932442.0,
+        -3618872.4,
+        -1873042.0
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S57",
+      "index": 57,
+      "doc_no": "JSD-EP009-SL-31",
+      "title": "IT变压器低压系统接线图（三十一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3590783.8,
+        -1932442.0,
+        -3485683.8,
+        -1873042.0
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 389,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S58",
+      "index": 58,
+      "doc_no": "JSD-EP009-SL-32",
+      "title": "IT变压器低压系统接线图（三十二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -3480058.5,
+        -1932450.4,
+        -3395958.5,
+        -1873050.4
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 342,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S59",
+      "index": 59,
+      "doc_no": "JSD-EP009-SP-01",
+      "title": "列头柜系统图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1图框@E-TXT",
+      "bbox_cad": [
+        -4353969.1,
+        -2024637.1,
+        -4269869.1,
+        -1965237.1
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 508,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S60",
+      "index": 60,
+      "doc_no": "JSD-EP009-SP-02",
+      "title": "列头柜系统图（二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4247186.9,
+        -2024637.1,
+        -4142086.9,
+        -1965237.1
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 431,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S61",
+      "index": 61,
+      "doc_no": "JSD-EP009-SP-03",
+      "title": "列头柜系统图（三）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -4117778.5,
+        -2024637.1,
+        -4012678.5,
+        -1965237.1
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 261,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S62",
+      "index": 62,
+      "doc_no": "JSD-EP009-SP-04",
+      "title": "列头柜系统图（四）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3996268.5,
+        -2024637.1,
+        -3891168.5,
+        -1965237.1
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 249,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-c-S63",
+      "index": 63,
+      "doc_no": "JSD-EP009-SP-05",
+      "title": "列头柜系统图（五）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "insert_block",
+      "frame_source": "INSERT:A1+@E-TXT",
+      "bbox_cad": [
+        -3883430.0,
+        -2024472.1,
+        -3778330.0,
+        -1965072.1
+      ],
+      "size_cad": [
+        105100,
+        59400
+      ],
+      "text_count": 192,
+      "qa_flags": [],
+      "preview_png": null
+    }
+  ]
+}

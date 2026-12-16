@@ -1,0 +1,5 @@
+# Required ONLY if re-running Module 1 CAD (.dxf) ingestion & rendering from scratch.
+# Running the interactive Web Workbench (`python app.py`) and unit tests requires ZERO third-party packages (Python 3.10+ stdlib only).
+ezdxf>=1.3.0
+matplotlib>=3.8.0
+Pillow>=10.0.0

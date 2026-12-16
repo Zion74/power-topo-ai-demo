@@ -1,0 +1,1513 @@
+{
+  "project_id": "project-c",
+  "project_label": "Project C：10kV → 0.4kV → 600kVA UPS → 列头柜 5张全链路核心拓扑",
+  "meta": {
+    "core_sheet_count": 5,
+    "last_parsed_at": "2026-12-16T20:15:01",
+    "extraction_modes": [
+      "CAD几何单线解析",
+      "ACAD_TABLE表格回路展开",
+      "跨页引用正则清洗与拼接"
+    ],
+    "semantic_adapter": "offline_deterministic_default (可选接入 Gemini/Claude API)"
+  },
+  "core_sheets": [
+    {
+      "sheet_id": "project-c-S15",
+      "doc_no": "JSD-EP009-SY-02",
+      "title": "10kV高压系统单线图（一）",
+      "preview_png": "renders/project-c/sheet_15.png",
+      "role": "中压 10kV 宏观总览（两路市电 + G1 柴发并机柜 + 6 对变压器）"
+    },
+    {
+      "sheet_id": "project-c-S19",
+      "doc_no": "JSD-EP009-SH-01",
+      "title": "10kV市电一段系统接线图",
+      "preview_png": "renders/project-c/sheet_19.png",
+      "role": "10kV 市电一段详图（1AH01A~1AH12A、五断路器连锁）"
+    },
+    {
+      "sheet_id": "project-c-S20",
+      "doc_no": "JSD-EP009-SH-02",
+      "title": "10kV市电二段系统接线图",
+      "preview_png": "renders/project-c/sheet_20.png",
+      "role": "10kV 市电二段详图（2AH01B~2AH12B、含原图笔误 接至接至1AH12A）"
+    },
+    {
+      "sheet_id": "project-c-S17",
+      "doc_no": "JSD-EP009-SY-04",
+      "title": "0.4kV配电系统单线图（一）",
+      "preview_png": "renders/project-c/sheet_17.png",
+      "role": "0.4kV 低压与 600kVA UPS 2N 单线图（含维修旁路与复用表）"
+    },
+    {
+      "sheet_id": "project-c-S11",
+      "doc_no": "JSD-EP009-SP-06",
+      "title": "列头柜配电干线图（一）",
+      "preview_png": "renders/project-c/sheet_11.png",
+      "role": "列头柜配电干线表（表格化出线回路 + 液冷改线批注云）"
+    }
+  ],
+  "nodes": [
+    {
+      "anchor_id": "C-S15::UTILITY-1A",
+      "name": "10kV 市电 1A",
+      "node_type": "utility_source",
+      "voltage_level": "10kV",
+      "rated_capacity": "15000kVA",
+      "cabinet_id": "外部110kV变电站1#",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 0,
+        "lane": 1.5
+      },
+      "provenance": {
+        "sheet_id": "project-c-S15",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.24,
+          0.28,
+          0.08,
+          0.06
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S15::GEN-G1",
+      "name": "G1 柴发并机系统",
+      "node_type": "generator",
+      "voltage_level": "10kV",
+      "rated_capacity": "9+1×1800kW DCP",
+      "cabinet_id": "G1柴发楼并机柜",
+      "zone": "公共后备",
+      "switch_state": "NA",
+      "is_backup_source": true,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 0,
+        "lane": 4.5
+      },
+      "provenance": {
+        "sheet_id": "project-c-S15",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.33,
+          0.16,
+          0.23,
+          0.12
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S15::UTILITY-1B",
+      "name": "10kV 市电 1B",
+      "node_type": "utility_source",
+      "voltage_level": "10kV",
+      "rated_capacity": "15000kVA",
+      "cabinet_id": "外部110kV变电站2#",
+      "zone": "B路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 0,
+        "lane": 7.5
+      },
+      "provenance": {
+        "sheet_id": "project-c-S15",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.57,
+          0.28,
+          0.08,
+          0.06
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S19::1AH02A",
+      "name": "1AH02A 市电进线断路器",
+      "node_type": "breaker",
+      "voltage_level": "10kV",
+      "rated_capacity": "VCB 12kV/1250A",
+      "cabinet_id": "1AH02A",
+      "zone": "A路",
+      "switch_state": "NC",
+      "is_backup_source": false,
+      "interlock_group": "MV-5-INTERLOCK",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 1,
+        "lane": 1.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S19",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.74,
+          0.26,
+          0.07,
+          0.16
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S19::1AH04A",
+      "name": "1AH04A 柴发进线断路器",
+      "node_type": "breaker",
+      "voltage_level": "10kV",
+      "rated_capacity": "VCB 12kV/1250A",
+      "cabinet_id": "1AH04A",
+      "zone": "A路",
+      "switch_state": "NO",
+      "is_backup_source": false,
+      "interlock_group": "MV-5-INTERLOCK",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 1,
+        "lane": 3.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S19",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.62,
+          0.26,
+          0.07,
+          0.16
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S20::2AH04B",
+      "name": "2AH04B 柴发进线断路器",
+      "node_type": "breaker",
+      "voltage_level": "10kV",
+      "rated_capacity": "VCB 12kV/1250A",
+      "cabinet_id": "2AH04B",
+      "zone": "B路",
+      "switch_state": "NO",
+      "is_backup_source": false,
+      "interlock_group": "MV-5-INTERLOCK",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 1,
+        "lane": 6.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S20",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.31,
+          0.24,
+          0.07,
+          0.17
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S20::2AH02B",
+      "name": "2AH02B 市电进线断路器",
+      "node_type": "breaker",
+      "voltage_level": "10kV",
+      "rated_capacity": "VCB 12kV/1250A",
+      "cabinet_id": "2AH02B",
+      "zone": "B路",
+      "switch_state": "NC",
+      "is_backup_source": false,
+      "interlock_group": "MV-5-INTERLOCK",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 1,
+        "lane": 8.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S20",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.18,
+          0.24,
+          0.07,
+          0.17
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S19::BUS-10KV-01A",
+      "name": "10kV I段母线 (中压01A)",
+      "node_type": "busbar",
+      "voltage_level": "10kV",
+      "rated_capacity": "TMY 1250A 31.5kA",
+      "cabinet_id": "中压配电室01A",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 2,
+        "lane": 1.8
+      },
+      "provenance": {
+        "sheet_id": "project-c-S19",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.14,
+          0.21,
+          0.68,
+          0.04
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S19::1AH12A",
+      "name": "1AH12A 10kV母联断路器",
+      "node_type": "tie_breaker",
+      "voltage_level": "10kV",
+      "rated_capacity": "VCB 12kV/1250A",
+      "cabinet_id": "1AH12A",
+      "zone": "母联",
+      "switch_state": "NO",
+      "is_backup_source": false,
+      "interlock_group": "MV-5-INTERLOCK",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 2,
+        "lane": 4.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S19",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.11,
+          0.22,
+          0.07,
+          0.16
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S20::2AH12B",
+      "name": "2AH12B 10kV母联隔离柜",
+      "node_type": "isolator",
+      "voltage_level": "10kV",
+      "rated_capacity": "12kV/1250A",
+      "cabinet_id": "2AH12B",
+      "zone": "母联",
+      "switch_state": "NC",
+      "is_backup_source": false,
+      "interlock_group": "MV-5-INTERLOCK",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 2,
+        "lane": 5.2
+      },
+      "provenance": {
+        "sheet_id": "project-c-S20",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.81,
+          0.2,
+          0.07,
+          0.16
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S20::BUS-10KV-01B",
+      "name": "10kV II段母线 (中压01B)",
+      "node_type": "busbar",
+      "voltage_level": "10kV",
+      "rated_capacity": "TMY 1250A 31.5kA",
+      "cabinet_id": "中压配电室01B",
+      "zone": "B路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 2,
+        "lane": 7.2
+      },
+      "provenance": {
+        "sheet_id": "project-c-S20",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.16,
+          0.19,
+          0.68,
+          0.04
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S20::2AH11B",
+      "name": "2AH11B 备用馈线柜",
+      "node_type": "breaker",
+      "voltage_level": "10kV",
+      "rated_capacity": "VCB 12kV/630A (备用)",
+      "cabinet_id": "2AH11B",
+      "zone": "B路",
+      "switch_state": "NO",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 2,
+        "lane": 9.2
+      },
+      "provenance": {
+        "sheet_id": "project-c-S20",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.74,
+          0.24,
+          0.06,
+          0.16
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S19::1AH05A",
+      "name": "1AH05A 馈线开关",
+      "node_type": "breaker",
+      "voltage_level": "10kV",
+      "rated_capacity": "VCB 12kV/630A",
+      "cabinet_id": "1AH05A",
+      "zone": "A路",
+      "switch_state": "NC",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 3,
+        "lane": 1.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S19",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.55,
+          0.26,
+          0.06,
+          0.15
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S19::1AH07A",
+      "name": "1AH07A 辅助变馈线开关",
+      "node_type": "breaker",
+      "voltage_level": "10kV",
+      "rated_capacity": "VCB 12kV/630A",
+      "cabinet_id": "1AH07A",
+      "zone": "A路",
+      "switch_state": "NC",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 3,
+        "lane": 2.8
+      },
+      "provenance": {
+        "sheet_id": "project-c-S19",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.42,
+          0.26,
+          0.06,
+          0.15
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S20::2AH05B",
+      "name": "2AH05B 馈线开关",
+      "node_type": "breaker",
+      "voltage_level": "10kV",
+      "rated_capacity": "VCB 12kV/630A",
+      "cabinet_id": "2AH05B",
+      "zone": "B路",
+      "switch_state": "NC",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 3,
+        "lane": 7.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S20",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.38,
+          0.24,
+          0.06,
+          0.16
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S15::1TR-01A",
+      "name": "1TR-01A IT主变压器",
+      "node_type": "transformer",
+      "voltage_level": "10/0.4kV",
+      "rated_capacity": "2500kVA Dyn11",
+      "cabinet_id": "M1配电室01A",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 4,
+        "lane": 1.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S15",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.12,
+          0.58,
+          0.05,
+          0.09
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S15::1TR-03A",
+      "name": "1TR-03A 辅助动力变压器",
+      "node_type": "transformer",
+      "voltage_level": "10/0.4kV",
+      "rated_capacity": "1600kVA Dyn11",
+      "cabinet_id": "M1配电室01A",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 4,
+        "lane": 2.8
+      },
+      "provenance": {
+        "sheet_id": "project-c-S15",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.33,
+          0.58,
+          0.05,
+          0.09
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S15::2TR-01B",
+      "name": "2TR-01B IT主变压器",
+      "node_type": "transformer",
+      "voltage_level": "10/0.4kV",
+      "rated_capacity": "2500kVA Dyn11",
+      "cabinet_id": "M1配电室01B",
+      "zone": "B路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 4,
+        "lane": 7.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S15",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.17,
+          0.58,
+          0.05,
+          0.09
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S17::LV-BUS-A",
+      "name": "0.4kV I段低压母线 (A路)",
+      "node_type": "busbar",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "ACB 4000A",
+      "cabinet_id": "01AN-01A",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 5,
+        "lane": 1.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S17",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.2,
+          0.3,
+          0.29,
+          0.04
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S17::LV-TIE-01",
+      "name": "0.4kV 低压母联断路器",
+      "node_type": "tie_breaker",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "ACB 4000A (三合二)",
+      "cabinet_id": "01AN-TIE",
+      "zone": "母联",
+      "switch_state": "NO",
+      "is_backup_source": false,
+      "interlock_group": "LV-3-CHOOSE-2",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 5,
+        "lane": 4.5
+      },
+      "provenance": {
+        "sheet_id": "project-c-S17",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.46,
+          0.3,
+          0.06,
+          0.08
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S17::LV-BUS-B",
+      "name": "0.4kV II段低压母线 (B路)",
+      "node_type": "busbar",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "ACB 4000A",
+      "cabinet_id": "01AN-01B",
+      "zone": "B路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 5,
+        "lane": 7.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S17",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.5,
+          0.3,
+          0.27,
+          0.04
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S17::UPS-1A",
+      "name": "UPS-1A 并机系统 (4×600kVA)",
+      "node_type": "ups",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "4×600kVA",
+      "cabinet_id": "01AN-UPS-A",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 6,
+        "lane": 1.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S17",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.25,
+          0.36,
+          0.18,
+          0.16
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S17::UPS-MBP-A",
+      "name": "UPS-A 维修旁路开关",
+      "node_type": "breaker",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "ACB 4000A (常开)",
+      "cabinet_id": "01AN-MBP-A",
+      "zone": "A路",
+      "switch_state": "NO",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 6,
+        "lane": 2.3
+      },
+      "provenance": {
+        "sheet_id": "project-c-S17",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.21,
+          0.33,
+          0.04,
+          0.18
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S17::UPS-OUT-A",
+      "name": "UPS-A 输出母线 (01AN-02A)",
+      "node_type": "busbar",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "4000A",
+      "cabinet_id": "01AN-02A",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 7,
+        "lane": 1.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S17",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.21,
+          0.52,
+          0.26,
+          0.04
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S17::UPS-1B",
+      "name": "UPS-1B 并机系统 (4×600kVA)",
+      "node_type": "ups",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "4×600kVA",
+      "cabinet_id": "01AN-UPS-B",
+      "zone": "B路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 6,
+        "lane": 7.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S17",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.55,
+          0.36,
+          0.18,
+          0.16
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S17::UPS-MBP-B",
+      "name": "UPS-B 维修旁路开关",
+      "node_type": "breaker",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "ACB 4000A (常开)",
+      "cabinet_id": "01AN-MBP-B",
+      "zone": "B路",
+      "switch_state": "NO",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 6,
+        "lane": 8.3
+      },
+      "provenance": {
+        "sheet_id": "project-c-S17",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.73,
+          0.33,
+          0.04,
+          0.18
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S17::UPS-OUT-B",
+      "name": "UPS-B 输出母线 (01AN-02B)",
+      "node_type": "busbar",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "4000A",
+      "cabinet_id": "01AN-02B",
+      "zone": "B路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 7,
+        "lane": 7.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S17",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.51,
+          0.52,
+          0.26,
+          0.04
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S11::RPPA-01A",
+      "name": "RPPA-01A 列头柜 (表提取)",
+      "node_type": "panel",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "400A/3P (表格回路)",
+      "cabinet_id": "机房2-1 A列",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 8,
+        "lane": 0.5
+      },
+      "provenance": {
+        "sheet_id": "project-c-S11",
+        "extraction_source": "table",
+        "bbox_norm_px": [
+          0.24,
+          0.19,
+          0.44,
+          0.06
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S11::RPPA-02A",
+      "name": "RPPA-02A 列头柜 (表提取)",
+      "node_type": "panel",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "400A/3P (表格回路)",
+      "cabinet_id": "机房2-1 A列",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 8,
+        "lane": 2.0
+      },
+      "provenance": {
+        "sheet_id": "project-c-S11",
+        "extraction_source": "table",
+        "bbox_norm_px": [
+          0.24,
+          0.25,
+          0.44,
+          0.06
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S11::RPPA-05A",
+      "name": "RPPA-05A 液冷列头柜(A)",
+      "node_type": "panel",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "630A/3P (改线批注区)",
+      "cabinet_id": "液冷机房 A路",
+      "zone": "A路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 8,
+        "lane": 3.6
+      },
+      "provenance": {
+        "sheet_id": "project-c-S11",
+        "extraction_source": "table",
+        "bbox_norm_px": [
+          0.23,
+          0.35,
+          0.47,
+          0.08
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S11::RPPA-05B",
+      "name": "RPPA-05B 液冷列头柜(B)",
+      "node_type": "panel",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "630A/3P (改线批注区)",
+      "cabinet_id": "液冷机房 B路",
+      "zone": "B路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 8,
+        "lane": 5.2
+      },
+      "provenance": {
+        "sheet_id": "project-c-S11",
+        "extraction_source": "table",
+        "bbox_norm_px": [
+          0.23,
+          0.43,
+          0.47,
+          0.08
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S11::RPPA-01B",
+      "name": "RPPA-01B 列头柜 (表提取)",
+      "node_type": "panel",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "400A/3P (表格回路)",
+      "cabinet_id": "机房2-1 B列",
+      "zone": "B路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 8,
+        "lane": 6.8
+      },
+      "provenance": {
+        "sheet_id": "project-c-S11",
+        "extraction_source": "table",
+        "bbox_norm_px": [
+          0.24,
+          0.28,
+          0.44,
+          0.06
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S11::RPPA-02B",
+      "name": "RPPA-02B 列头柜 (表提取)",
+      "node_type": "panel",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "400A/3P (表格回路)",
+      "cabinet_id": "机房2-1 B列",
+      "zone": "B路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 8,
+        "lane": 8.2
+      },
+      "provenance": {
+        "sheet_id": "project-c-S11",
+        "extraction_source": "table",
+        "bbox_norm_px": [
+          0.24,
+          0.52,
+          0.44,
+          0.06
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S11::LOAD-IT-ROW1",
+      "name": "机房2-1 IT机柜群 #1 (2N双路)",
+      "node_type": "load",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "280kW (A+B双路)",
+      "cabinet_id": "机房2-1",
+      "zone": "双路2N",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 9,
+        "lane": 1.5
+      },
+      "provenance": {
+        "sheet_id": "project-c-S11",
+        "extraction_source": "table",
+        "bbox_norm_px": [
+          0.24,
+          0.21,
+          0.44,
+          0.05
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S11::LOAD-IT-ROW2",
+      "name": "机房2-1 IT机柜群 #2 (2N双路)",
+      "node_type": "load",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "280kW (A+B双路)",
+      "cabinet_id": "机房2-1",
+      "zone": "双路2N",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 9,
+        "lane": 3.2
+      },
+      "provenance": {
+        "sheet_id": "project-c-S11",
+        "extraction_source": "table",
+        "bbox_norm_px": [
+          0.24,
+          0.26,
+          0.44,
+          0.05
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S11::LOAD-LIQUID-05",
+      "name": "液冷算力集群 #5 (设计双路)",
+      "node_type": "ats_sts",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "450kW (改线复核项)",
+      "cabinet_id": "液冷机房",
+      "zone": "双路2N",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 9,
+        "lane": 5.2
+      },
+      "provenance": {
+        "sheet_id": "project-c-S11",
+        "extraction_source": "table",
+        "bbox_norm_px": [
+          0.23,
+          0.37,
+          0.47,
+          0.12
+        ]
+      }
+    },
+    {
+      "anchor_id": "C-S15::LOAD-AUX-CHILLER",
+      "name": "1~3层辅助动力/空调总箱 (单路)",
+      "node_type": "load",
+      "voltage_level": "0.4kV",
+      "rated_capacity": "900kW (单路辅助变)",
+      "cabinet_id": "冷站/动力间",
+      "zone": "A路单路",
+      "switch_state": "NA",
+      "is_backup_source": false,
+      "interlock_group": "",
+      "is_dangling_ref": false,
+      "layout": {
+        "tier": 9,
+        "lane": 7.6
+      },
+      "provenance": {
+        "sheet_id": "project-c-S15",
+        "extraction_source": "geometry",
+        "bbox_norm_px": [
+          0.33,
+          0.67,
+          0.09,
+          0.08
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "E-01",
+      "from_anchor": "C-S15::UTILITY-1A",
+      "to_anchor": "C-S19::1AH02A",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.98,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "引自：市电1A"
+    },
+    {
+      "edge_id": "E-02",
+      "from_anchor": "C-S15::GEN-G1",
+      "to_anchor": "C-S19::1AH04A",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.97,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "引自：1GEP-2AH12 (G1柴发楼并机柜)"
+    },
+    {
+      "edge_id": "E-03",
+      "from_anchor": "C-S15::GEN-G1",
+      "to_anchor": "C-S20::2AH04B",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.97,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "引自：1GEP-2AH13 (G1柴发楼并机柜)"
+    },
+    {
+      "edge_id": "E-04",
+      "from_anchor": "C-S15::UTILITY-1B",
+      "to_anchor": "C-S20::2AH02B",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.98,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "引自：市电1B"
+    },
+    {
+      "edge_id": "E-05",
+      "from_anchor": "C-S19::1AH02A",
+      "to_anchor": "C-S19::BUS-10KV-01A",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-06",
+      "from_anchor": "C-S19::1AH04A",
+      "to_anchor": "C-S19::BUS-10KV-01A",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-07",
+      "from_anchor": "C-S20::2AH02B",
+      "to_anchor": "C-S20::BUS-10KV-01B",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-08",
+      "from_anchor": "C-S20::2AH04B",
+      "to_anchor": "C-S20::BUS-10KV-01B",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-09",
+      "from_anchor": "C-S19::BUS-10KV-01A",
+      "to_anchor": "C-S19::1AH12A",
+      "directionality": "bidirectional",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "母联断路器"
+    },
+    {
+      "edge_id": "E-10-XREF-TYPO",
+      "from_anchor": "C-S19::1AH12A",
+      "to_anchor": "C-S20::2AH12B",
+      "directionality": "bidirectional",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.72,
+      "stitch_status": "ambiguous_pending",
+      "raw_ref_text": "原图标注笔误「接至接至1AH12A」→ 清洗候选「接至1AH12A」↔「接至2AH12B」"
+    },
+    {
+      "edge_id": "E-11",
+      "from_anchor": "C-S20::2AH12B",
+      "to_anchor": "C-S20::BUS-10KV-01B",
+      "directionality": "bidirectional",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "母联隔离"
+    },
+    {
+      "edge_id": "E-12-SPARE",
+      "from_anchor": "C-S20::BUS-10KV-01B",
+      "to_anchor": "C-S20::2AH11B",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.95,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "备用柜(仅上口接母线)"
+    },
+    {
+      "edge_id": "E-13",
+      "from_anchor": "C-S19::BUS-10KV-01A",
+      "to_anchor": "C-S19::1AH05A",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-14",
+      "from_anchor": "C-S19::BUS-10KV-01A",
+      "to_anchor": "C-S19::1AH07A",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-15",
+      "from_anchor": "C-S20::BUS-10KV-01B",
+      "to_anchor": "C-S20::2AH05B",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-16",
+      "from_anchor": "C-S19::1AH05A",
+      "to_anchor": "C-S15::1TR-01A",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.98,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "馈至 1TR-01A (2500kVA 10/0.4kV)"
+    },
+    {
+      "edge_id": "E-17",
+      "from_anchor": "C-S19::1AH07A",
+      "to_anchor": "C-S15::1TR-03A",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.98,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "馈至 1TR-03A (1600kVA 辅助动力)"
+    },
+    {
+      "edge_id": "E-18",
+      "from_anchor": "C-S20::2AH05B",
+      "to_anchor": "C-S15::2TR-01B",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.98,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "馈至 2TR-01B (2500kVA 10/0.4kV)"
+    },
+    {
+      "edge_id": "E-19",
+      "from_anchor": "C-S15::1TR-01A",
+      "to_anchor": "C-S17::LV-BUS-A",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.96,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "2500kVA 0.4kV 进线 A"
+    },
+    {
+      "edge_id": "E-20",
+      "from_anchor": "C-S15::2TR-01B",
+      "to_anchor": "C-S17::LV-BUS-B",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.96,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "2500kVA 0.4kV 进线 B"
+    },
+    {
+      "edge_id": "E-21",
+      "from_anchor": "C-S17::LV-BUS-A",
+      "to_anchor": "C-S17::LV-TIE-01",
+      "directionality": "bidirectional",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "变压器低压母联"
+    },
+    {
+      "edge_id": "E-22",
+      "from_anchor": "C-S17::LV-TIE-01",
+      "to_anchor": "C-S17::LV-BUS-B",
+      "directionality": "bidirectional",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "变压器低压母联"
+    },
+    {
+      "edge_id": "E-23",
+      "from_anchor": "C-S17::LV-BUS-A",
+      "to_anchor": "C-S17::UPS-1A",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-24",
+      "from_anchor": "C-S17::UPS-1A",
+      "to_anchor": "C-S17::UPS-OUT-A",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-25",
+      "from_anchor": "C-S17::LV-BUS-A",
+      "to_anchor": "C-S17::UPS-MBP-A",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "UPS手动维护旁路(常开)"
+    },
+    {
+      "edge_id": "E-26",
+      "from_anchor": "C-S17::UPS-MBP-A",
+      "to_anchor": "C-S17::UPS-OUT-A",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-27",
+      "from_anchor": "C-S17::LV-BUS-B",
+      "to_anchor": "C-S17::UPS-1B",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-28",
+      "from_anchor": "C-S17::UPS-1B",
+      "to_anchor": "C-S17::UPS-OUT-B",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-29",
+      "from_anchor": "C-S17::LV-BUS-B",
+      "to_anchor": "C-S17::UPS-MBP-B",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "UPS手动维护旁路(常开)"
+    },
+    {
+      "edge_id": "E-30",
+      "from_anchor": "C-S17::UPS-MBP-B",
+      "to_anchor": "C-S17::UPS-OUT-B",
+      "directionality": "directed",
+      "edge_kind": "intra_sheet",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": ""
+    },
+    {
+      "edge_id": "E-31",
+      "from_anchor": "C-S17::UPS-OUT-A",
+      "to_anchor": "C-S11::RPPA-01A",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.96,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "表JSD-EP009-SP-06: 01AN-02A → RPPA-01A"
+    },
+    {
+      "edge_id": "E-32",
+      "from_anchor": "C-S17::UPS-OUT-A",
+      "to_anchor": "C-S11::RPPA-02A",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.96,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "表JSD-EP009-SP-06: 01AN-02A → RPPA-02A"
+    },
+    {
+      "edge_id": "E-33",
+      "from_anchor": "C-S17::UPS-OUT-A",
+      "to_anchor": "C-S11::RPPA-05A",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.94,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "表JSD-EP009-SP-06(云线区): 01AN-02A → RPPA-05A"
+    },
+    {
+      "edge_id": "E-34",
+      "from_anchor": "C-S17::UPS-OUT-B",
+      "to_anchor": "C-S11::RPPA-01B",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.96,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "表JSD-EP009-SP-06: 01AN-02B → RPPA-01B"
+    },
+    {
+      "edge_id": "E-35",
+      "from_anchor": "C-S17::UPS-OUT-B",
+      "to_anchor": "C-S11::RPPA-02B",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.96,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "表JSD-EP009-SP-06: 01AN-02B → RPPA-02B"
+    },
+    {
+      "edge_id": "E-36-MISWIRED-B",
+      "from_anchor": "C-S17::UPS-OUT-A",
+      "to_anchor": "C-S11::RPPA-05B",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.81,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "批注0105改线异常：RPPA-05B 误接至 01AN-02A(同A源!)"
+    },
+    {
+      "edge_id": "E-37",
+      "from_anchor": "C-S11::RPPA-01A",
+      "to_anchor": "C-S11::LOAD-IT-ROW1",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "机房2-1 A路主供"
+    },
+    {
+      "edge_id": "E-38",
+      "from_anchor": "C-S11::RPPA-01B",
+      "to_anchor": "C-S11::LOAD-IT-ROW1",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "机房2-1 B路主供"
+    },
+    {
+      "edge_id": "E-39",
+      "from_anchor": "C-S11::RPPA-02A",
+      "to_anchor": "C-S11::LOAD-IT-ROW2",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "机房2-1 A路主供"
+    },
+    {
+      "edge_id": "E-40",
+      "from_anchor": "C-S11::RPPA-02B",
+      "to_anchor": "C-S11::LOAD-IT-ROW2",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "机房2-1 B路主供"
+    },
+    {
+      "edge_id": "E-41",
+      "from_anchor": "C-S11::RPPA-05A",
+      "to_anchor": "C-S11::LOAD-LIQUID-05",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "液冷集群 A路进线"
+    },
+    {
+      "edge_id": "E-42",
+      "from_anchor": "C-S11::RPPA-05B",
+      "to_anchor": "C-S11::LOAD-LIQUID-05",
+      "directionality": "directed",
+      "edge_kind": "table_derived",
+      "confidence": 0.99,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "液冷集群 B路进线"
+    },
+    {
+      "edge_id": "E-43-AUX-XREF",
+      "from_anchor": "C-S15::1TR-03A",
+      "to_anchor": "C-S15::LOAD-AUX-CHILLER",
+      "directionality": "directed",
+      "edge_kind": "cross_sheet",
+      "confidence": 0.95,
+      "stitch_status": "auto_matched",
+      "raw_ref_text": "1~3层辅助动力单路直供"
+    }
+  ],
+  "redundancy_groups": [
+    {
+      "group_id": "RG-IT-ROW1",
+      "target_anchor": "C-S11::LOAD-IT-ROW1",
+      "expected_independent_sources": 2,
+      "feed_anchors": [
+        "C-S11::RPPA-01A",
+        "C-S11::RPPA-01B"
+      ]
+    },
+    {
+      "group_id": "RG-IT-ROW2",
+      "target_anchor": "C-S11::LOAD-IT-ROW2",
+      "expected_independent_sources": 2,
+      "feed_anchors": [
+        "C-S11::RPPA-02A",
+        "C-S11::RPPA-02B"
+      ]
+    },
+    {
+      "group_id": "RG-LIQUID-05",
+      "target_anchor": "C-S11::LOAD-LIQUID-05",
+      "expected_independent_sources": 2,
+      "feed_anchors": [
+        "C-S11::RPPA-05A",
+        "C-S11::RPPA-05B"
+      ]
+    }
+  ]
+}

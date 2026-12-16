@@ -1,0 +1,503 @@
+{
+  "project_id": "project-a",
+  "project_label": "Project A：海外印尼雅加达 IPM 低压与 UPS 系统图",
+  "source_file": "project-a.dxf",
+  "stats": {
+    "total_entities": 36654,
+    "total_texts": 10108,
+    "total_sheets": 19,
+    "power_sld_count": 19,
+    "filtered_out_count": 0,
+    "deduped_frames": 19,
+    "rescued_frameless_sheets": 0,
+    "orphan_annotations": 0,
+    "category_breakdown": {
+      "配电系统图": 19
+    }
+  },
+  "overview_png": "renders/project-a/overview.png",
+  "project_qa": [
+    {
+      "severity": "info",
+      "code": "OVERLAPPING_FRAMES_DEDUPED",
+      "message": "自动识别并去重了 19 个重叠图框（含双层内外框或批量打印插件 yct 框），防止同一子图重复拆分。"
+    }
+  ],
+  "sheets": [
+    {
+      "sheet_id": "project-a-S01",
+      "index": 1,
+      "doc_no": "PA-01",
+      "title": "DC1-LVSBR101-PMD01 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        8974.3,
+        119026.3,
+        77817.7,
+        158651.5
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 534,
+      "qa_flags": [],
+      "preview_png": "renders/project-a/sheet_01.png"
+    },
+    {
+      "sheet_id": "project-a-S02",
+      "index": 2,
+      "doc_no": "PA-02",
+      "title": "DC1-LVSBR102-PMD01 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        103074.3,
+        119038.1,
+        171917.7,
+        158663.4
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 532,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S03",
+      "index": 3,
+      "doc_no": "PA-03",
+      "title": "DC1-LVSBR101-PMD02 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        197174.3,
+        114963.1,
+        280474.8,
+        162909.6
+      ],
+      "size_cad": [
+        83301,
+        47947
+      ],
+      "text_count": 831,
+      "qa_flags": [],
+      "preview_png": "renders/project-a/sheet_03.png"
+    },
+    {
+      "sheet_id": "project-a-S04",
+      "index": 4,
+      "doc_no": "PA-04",
+      "title": "DC1-LVSBR102-PMD02 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        291274.3,
+        114974.9,
+        374574.8,
+        162921.4
+      ],
+      "size_cad": [
+        83301,
+        47947
+      ],
+      "text_count": 827,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S05",
+      "index": 5,
+      "doc_no": "PA-05",
+      "title": "Sheet-05 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        394237.5,
+        122063.7,
+        436651.7,
+        156735.8
+      ],
+      "size_cad": [
+        42414,
+        34672
+      ],
+      "text_count": 95,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S06",
+      "index": 6,
+      "doc_no": "PA-06",
+      "title": "DC1-LVSBR201-PMD01 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        761815.7,
+        118862.8,
+        830659.1,
+        158488.0
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 496,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S07",
+      "index": 7,
+      "doc_no": "PA-07",
+      "title": "DC1-LVSBR202-PMD01 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        855915.7,
+        118862.8,
+        924759.1,
+        158488.0
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 497,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S08",
+      "index": 8,
+      "doc_no": "PA-08",
+      "title": "DC1-LVSBR203-PMD01 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        9015.7,
+        49462.8,
+        77859.1,
+        89088.0
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 505,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S09",
+      "index": 9,
+      "doc_no": "PA-09",
+      "title": "DC1-LVSBR204-PMD01 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        103115.7,
+        49474.8,
+        171959.1,
+        89100.0
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 498,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S10",
+      "index": 10,
+      "doc_no": "PA-10",
+      "title": "DC1-LVSBR201-PMD02 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        197215.7,
+        49462.8,
+        266059.1,
+        89088.0
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 500,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S11",
+      "index": 11,
+      "doc_no": "PA-11",
+      "title": "DC1-LVSBR202-PMD02 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        291315.7,
+        49474.6,
+        360159.1,
+        89099.8
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 506,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S12",
+      "index": 12,
+      "doc_no": "PA-12",
+      "title": "DC1-LVSBR203-PMD02 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        385415.7,
+        49462.8,
+        454259.1,
+        89088.0
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 498,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S13",
+      "index": 13,
+      "doc_no": "PA-13",
+      "title": "DC1-LVSBR204-PMD02 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        479515.7,
+        49474.6,
+        548359.1,
+        89099.8
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 498,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S14",
+      "index": 14,
+      "doc_no": "PA-14",
+      "title": "DC1-LVSBR201-PMD03 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        573615.7,
+        49486.5,
+        642459.1,
+        89111.7
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 500,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S15",
+      "index": 15,
+      "doc_no": "PA-15",
+      "title": "DC1-LVSBR202-PMD03 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        667715.7,
+        49462.8,
+        736559.1,
+        89088.0
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 500,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S16",
+      "index": 16,
+      "doc_no": "PA-16",
+      "title": "DC1-LVSBR203-PMD03 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        761815.7,
+        49474.6,
+        830659.1,
+        89099.8
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 501,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S17",
+      "index": 17,
+      "doc_no": "PA-17",
+      "title": "DC1-LVSBR204-PMD03 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        855915.7,
+        49462.8,
+        924759.1,
+        89088.0
+      ],
+      "size_cad": [
+        68843,
+        39625
+      ],
+      "text_count": 498,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S18",
+      "index": 18,
+      "doc_no": "PA-18",
+      "title": "DC1-LVSBR201-PMD04 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        947969.3,
+        47516.7,
+        1023697.1,
+        91104.4
+      ],
+      "size_cad": [
+        75728,
+        43588
+      ],
+      "text_count": 644,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-a-S19",
+      "index": 19,
+      "doc_no": "PA-19",
+      "title": "DC1-LVSBR204-PMD04 一次系统图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@细实线",
+      "bbox_cad": [
+        1042069.4,
+        47516.7,
+        1117797.2,
+        91104.4
+      ],
+      "size_cad": [
+        75728,
+        43588
+      ],
+      "text_count": 648,
+      "qa_flags": [],
+      "preview_png": null
+    }
+  ]
+}

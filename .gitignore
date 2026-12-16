@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+# Keep raw customer CAD binaries out of git history (manifests, renders, topology JSON are included)
+samples/
+*.dwg
+*.dxf

@@ -1,0 +1,969 @@
+{
+  "project_id": "project-b",
+  "project_label": "Project B：巴拿马 270V 全直流与 10kV/辅助变系统图",
+  "source_file": "project-b.dxf",
+  "stats": {
+    "total_entities": 50907,
+    "total_texts": 9880,
+    "total_sheets": 34,
+    "power_sld_count": 33,
+    "filtered_out_count": 1,
+    "deduped_frames": 14,
+    "rescued_frameless_sheets": 17,
+    "orphan_annotations": 158,
+    "category_breakdown": {
+      "配电系统图": 33,
+      "其他/待人工复核": 1
+    }
+  },
+  "overview_png": "renders/project-b/overview.png",
+  "project_qa": [
+    {
+      "severity": "info",
+      "code": "OVERLAPPING_FRAMES_DEDUPED",
+      "message": "自动识别并去重了 14 个重叠图框（含双层内外框或批量打印插件 yct 框），防止同一子图重复拆分。"
+    },
+    {
+      "severity": "info",
+      "code": "DECOY_FRAMES_FILTERED",
+      "message": "已自动过滤 6 个建筑“楼层线”干扰矩形框。"
+    },
+    {
+      "severity": "warning",
+      "code": "FRAMELESS_SHEETS_RESCUED",
+      "message": "检测到 17 处标准图框之外的高密度无框/炸开图纸（共含 5097 条文本），已通过空间聚类自动挽救，请人工核对切图边界后放行。"
+    },
+    {
+      "severity": "warning",
+      "code": "ORPHAN_ANNOTATIONS_OUTSIDE_FRAMES",
+      "message": "发现 158 条图框外游离批注（如 ['北半区全直流架构图', '左半区中压电源分配架构', '辅助变压器电气架构图', '巴拿马接线图']），已隔离防止污染配电系统图解析。"
+    }
+  ],
+  "sheets": [
+    {
+      "sheet_id": "project-b-S01",
+      "index": 1,
+      "doc_no": "PROJECT-B-S01",
+      "title": "0.4kV 低压及 600kVA UPS 配电系统详图 #01",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        49476.4,
+        596047.9,
+        131425.6,
+        700788.7
+      ],
+      "size_cad": [
+        81949,
+        104741
+      ],
+      "text_count": 195,
+      "qa_flags": [
+        "missing_title_inferred_ups",
+        "missing_doc_no",
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S02",
+      "index": 2,
+      "doc_no": "PROJECT-B-S02",
+      "title": "未命名子图 #02",
+      "category": "other",
+      "category_label": "其他/待人工复核",
+      "selected_for_topology": false,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        224174.8,
+        596047.9,
+        303717.6,
+        700788.7
+      ],
+      "size_cad": [
+        79543,
+        104741
+      ],
+      "text_count": 191,
+      "qa_flags": [
+        "missing_title",
+        "missing_doc_no",
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S03",
+      "index": 3,
+      "doc_no": "PROJECT-B-S03",
+      "title": "未命名子图 #03",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        233472.8,
+        526793.9,
+        266488.5,
+        539918.1
+      ],
+      "size_cad": [
+        33016,
+        13124
+      ],
+      "text_count": 57,
+      "qa_flags": [
+        "missing_title",
+        "missing_doc_no",
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S04",
+      "index": 4,
+      "doc_no": "PROJECT-B-S04",
+      "title": "0.4kV 低压及 600kVA UPS 配电系统详图 #04",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        28026.7,
+        471823.6,
+        80537.4,
+        544124.5
+      ],
+      "size_cad": [
+        52511,
+        72301
+      ],
+      "text_count": 99,
+      "qa_flags": [
+        "missing_title_inferred_ups",
+        "missing_doc_no",
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S05",
+      "index": 5,
+      "doc_no": "PROJECT-B-S05",
+      "title": "未命名子图 #05",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        103589.8,
+        476217.9,
+        176357.8,
+        539917.2
+      ],
+      "size_cad": [
+        72768,
+        63699
+      ],
+      "text_count": 81,
+      "qa_flags": [
+        "missing_title",
+        "missing_doc_no",
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S06",
+      "index": 6,
+      "doc_no": "PROJECT-B-S06",
+      "title": "未命名子图 #06",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        233472.8,
+        417890.1,
+        266488.5,
+        431014.3
+      ],
+      "size_cad": [
+        33016,
+        13124
+      ],
+      "text_count": 57,
+      "qa_flags": [
+        "missing_title",
+        "missing_doc_no",
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S07",
+      "index": 7,
+      "doc_no": "PROJECT-B-S07",
+      "title": "未命名子图 #07",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        28026.7,
+        383104.5,
+        80537.4,
+        435220.7
+      ],
+      "size_cad": [
+        52511,
+        52116
+      ],
+      "text_count": 71,
+      "qa_flags": [
+        "missing_title",
+        "missing_doc_no",
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S08",
+      "index": 8,
+      "doc_no": "PROJECT-B-S08",
+      "title": "未命名子图 #08",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        103589.8,
+        367314.1,
+        176357.8,
+        431013.4
+      ],
+      "size_cad": [
+        72768,
+        63699
+      ],
+      "text_count": 81,
+      "qa_flags": [
+        "missing_title",
+        "missing_doc_no",
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S09",
+      "index": 9,
+      "doc_no": "93552-301A-22-11",
+      "title": "高压配电系统示意图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        23315.7,
+        241531.1,
+        106966.5,
+        316072.9
+      ],
+      "size_cad": [
+        83651,
+        74542
+      ],
+      "text_count": 257,
+      "qa_flags": [
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S10",
+      "index": 10,
+      "doc_no": "93552-301A-22-12",
+      "title": "高压配电系统示意图（二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        111037.6,
+        241531.1,
+        191066.5,
+        316072.9
+      ],
+      "size_cad": [
+        80029,
+        74542
+      ],
+      "text_count": 280,
+      "qa_flags": [
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S11",
+      "index": 11,
+      "doc_no": "93552-301A-22-13",
+      "title": "高压配电系统示意图（三）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        195137.6,
+        241531.1,
+        275166.5,
+        316072.9
+      ],
+      "size_cad": [
+        80029,
+        74542
+      ],
+      "text_count": 280,
+      "qa_flags": [
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S12",
+      "index": 12,
+      "doc_no": "93552-301A-22-14",
+      "title": "高压配电系统示意图（四）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        285250.0,
+        241531.1,
+        359266.5,
+        316072.9
+      ],
+      "size_cad": [
+        74016,
+        74542
+      ],
+      "text_count": 238,
+      "qa_flags": [
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S13",
+      "index": 13,
+      "doc_no": "93552-301A-22-15",
+      "title": "高压配电系统示意图（五）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        363027.7,
+        241531.1,
+        443366.5,
+        316072.9
+      ],
+      "size_cad": [
+        80339,
+        74542
+      ],
+      "text_count": 280,
+      "qa_flags": [
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S14",
+      "index": 14,
+      "doc_no": "93552-301A-22-16",
+      "title": "高压配电系统示意图（六）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        447437.6,
+        241531.1,
+        527466.5,
+        316072.9
+      ],
+      "size_cad": [
+        80029,
+        74542
+      ],
+      "text_count": 280,
+      "qa_flags": [
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S15",
+      "index": 15,
+      "doc_no": "PROJECT-B-S15",
+      "title": "辅助变压器系统单线图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        32107.8,
+        139964.7,
+        90858.6,
+        191021.2
+      ],
+      "size_cad": [
+        58751,
+        51056
+      ],
+      "text_count": 62,
+      "qa_flags": [
+        "missing_doc_no",
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S16",
+      "index": 16,
+      "doc_no": "93552-301A-22-18",
+      "title": "柴发出线示意图",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@0",
+      "bbox_cad": [
+        21965.5,
+        39983.7,
+        106065.5,
+        99383.7
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 18,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S17",
+      "index": 17,
+      "doc_no": "TRFC-01-N1-AH",
+      "title": "系统图 (副本1)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        21965.5,
+        -61016.3,
+        106065.5,
+        -1616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 240,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": "renders/project-b/sheet_17.png"
+    },
+    {
+      "sheet_id": "project-b-S18",
+      "index": 18,
+      "doc_no": "TRFC-02-N2-AH",
+      "title": "系统图 (副本2)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        106065.5,
+        -61016.3,
+        190165.5,
+        -1616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 227,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S19",
+      "index": 19,
+      "doc_no": "HVFC-01-N3-AH",
+      "title": "系统图 (副本3)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        190165.5,
+        -61016.3,
+        274265.5,
+        -1616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 242,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S20",
+      "index": 20,
+      "doc_no": "HVFC-02-N4-AH",
+      "title": "系统图 (副本4)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        274265.5,
+        -61016.3,
+        358365.5,
+        -1616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 230,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S21",
+      "index": 21,
+      "doc_no": "HVFC-01-N5-AH",
+      "title": "系统图 (副本5)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        358365.5,
+        -61016.3,
+        442465.5,
+        -1616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 242,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S22",
+      "index": 22,
+      "doc_no": "HVFC-02-N6-AH",
+      "title": "系统图 (副本6)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        442465.5,
+        -61016.3,
+        526565.5,
+        -1616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 230,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S23",
+      "index": 23,
+      "doc_no": "HVFC-03-N7-AH",
+      "title": "系统图 (副本7)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        21965.5,
+        -160016.3,
+        106065.5,
+        -100616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 233,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S24",
+      "index": 24,
+      "doc_no": "HVFC-04-N8-AH",
+      "title": "系统图 (副本8)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        106065.5,
+        -160016.3,
+        190165.5,
+        -100616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 221,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S25",
+      "index": 25,
+      "doc_no": "HVFC-05-N9-AH",
+      "title": "系统图 (副本9)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        190165.5,
+        -160016.3,
+        274265.5,
+        -100616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 242,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S26",
+      "index": 26,
+      "doc_no": "HVFC-06-N10-AH",
+      "title": "系统图 (副本10)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        274265.5,
+        -160016.3,
+        358365.5,
+        -100616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 230,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S27",
+      "index": 27,
+      "doc_no": "HVFC-05-N11-AH",
+      "title": "系统图 (副本11)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        358365.5,
+        -160016.3,
+        442465.5,
+        -100616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 242,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S28",
+      "index": 28,
+      "doc_no": "HVFC-06-N12-AH",
+      "title": "系统图 (副本12)",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        442465.5,
+        -160016.3,
+        526565.5,
+        -100616.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 230,
+      "qa_flags": [
+        "duplicate_title"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S29",
+      "index": 29,
+      "doc_no": "93552-301A-22-31",
+      "title": "巴拿马接线图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        31090.8,
+        -262243.5,
+        107079.0,
+        -209142.0
+      ],
+      "size_cad": [
+        75988,
+        53102
+      ],
+      "text_count": 598,
+      "qa_flags": [
+        "frameless_cluster_review"
+      ],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S30",
+      "index": 30,
+      "doc_no": "93552-301A-22-33",
+      "title": "巴拿马接线图（四）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "needs_review",
+      "detection_method": "orphan_cluster",
+      "frame_source": "ORPHAN_CLUSTER",
+      "bbox_cad": [
+        116562.4,
+        -262243.5,
+        377245.8,
+        -204206.6
+      ],
+      "size_cad": [
+        260683,
+        58037
+      ],
+      "text_count": 1990,
+      "qa_flags": [
+        "frameless_cluster_review"
+      ],
+      "preview_png": "renders/project-b/sheet_30.png"
+    },
+    {
+      "sheet_id": "project-b-S31",
+      "index": 31,
+      "doc_no": "93552-301A-22-35",
+      "title": "辅助变系统图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        8002.9,
+        -386716.3,
+        155102.9,
+        -327316.3
+      ],
+      "size_cad": [
+        147100,
+        59400
+      ],
+      "text_count": 583,
+      "qa_flags": [],
+      "preview_png": "renders/project-b/sheet_31.png"
+    },
+    {
+      "sheet_id": "project-b-S32",
+      "index": 32,
+      "doc_no": "93552-301A-22-36",
+      "title": "辅助变系统图（二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@TEL_TITLE",
+      "bbox_cad": [
+        189395.3,
+        -386716.3,
+        336495.3,
+        -327316.3
+      ],
+      "size_cad": [
+        147100,
+        59400
+      ],
+      "text_count": 657,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S33",
+      "index": 33,
+      "doc_no": "93552-301A-22-37",
+      "title": "UPS系统图（一）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@0",
+      "bbox_cad": [
+        384179.8,
+        -386716.3,
+        468279.8,
+        -327316.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 275,
+      "qa_flags": [],
+      "preview_png": null
+    },
+    {
+      "sheet_id": "project-b-S34",
+      "index": 34,
+      "doc_no": "93552-301A-22-38",
+      "title": "UPS系统图（二）",
+      "category": "power_sld",
+      "category_label": "配电系统图",
+      "selected_for_topology": true,
+      "human_review_status": "auto_approved",
+      "detection_method": "lwpolyline_rect",
+      "frame_source": "POLY@0",
+      "bbox_cad": [
+        481982.6,
+        -386716.3,
+        566082.6,
+        -327316.3
+      ],
+      "size_cad": [
+        84100,
+        59400
+      ],
+      "text_count": 283,
+      "qa_flags": [],
+      "preview_png": null
+    }
+  ]
+}

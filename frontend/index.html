@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PowerTopo AI — 数据中心配电系统图智能解析与拓扑追踪工作台</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --slate: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #1d4ed8;
+      --blue-lt: #eff6ff;
+      --blue-bd: #bfdbfe;
+      --green: #059669;
+      --green-lt: #ecfdf5;
+      --green-bd: #a7f3d0;
+      --amber: #d97706;
+      --amber-lt: #fffbeb;
+      --amber-bd: #fde68a;
+      --red: #dc2626;
+      --red-lt: #fef2f2;
+      --red-bd: #fecaca;
+      --purple: #7c3aed;
+      --purple-lt: #f5f3ff;
+      --teal: #0d9488;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--blue); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 15px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; }
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--slate);
+      padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: all .15s;
+    }
+    .tab-btn:hover { border-color: var(--blue-bd); color: var(--blue); }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .header-metrics { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg); color: var(--slate);
+    }
+    .pill.red { background: var(--red-lt); border-color: var(--red-bd); color: var(--red); }
+    .pill.green { background: var(--green-lt); border-color: var(--green-bd); color: var(--green); }
+    .pill.blue { background: var(--blue-lt); border-color: var(--blue-bd); color: var(--blue); }
+    .pill.amber { background: var(--amber-lt); border-color: var(--amber-bd); color: var(--amber); }
+
+    main { max-width: 1680px; margin: 0 auto; padding: 18px 24px 36px; }
+    .panel-view { display: none; }
+    .panel-view.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 14.5px; font-weight: 700; color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+      transition: all .14s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { background: var(--bg); border-color: #cbd5e1; }
+    .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn.primary:hover { background: #1e40af; }
+    .btn.success { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn.success:hover { background: #047857; }
+    .btn.danger { background: var(--red-lt); color: var(--red); border-color: var(--red-bd); }
+    .btn.danger:hover { background: #fee2e2; }
+    .btn.amber { background: var(--amber-lt); color: var(--amber); border-color: var(--amber-bd); }
+    .btn.sm { padding: 4px 9px; font-size: 12px; }
+
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 90;
+      background: #0f172a; color: #f8fafc; padding: 12px 18px; border-radius: 10px;
+      max-width: 480px; font-size: 13px; box-shadow: 0 10px 25px rgba(15,23,42,.22);
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    /* Module 1 layout */
+    .proj-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .proj-chip {
+      flex: 1; min-width: 260px; padding: 12px 16px; border-radius: 10px;
+      border: 2px solid var(--border); background: var(--card); cursor: pointer; text-align: left;
+    }
+    .proj-chip.active { border-color: var(--blue); background: var(--blue-lt); }
+    .proj-chip h3 { font-size: 14px; margin-bottom: 4px; }
+    .proj-chip p { font-size: 12px; color: var(--slate); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; }
+    .kpi-box .k-label { font-size: 11.5px; color: var(--muted); }
+    .kpi-box .k-val { font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+    .qa-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .qa-item {
+      padding: 9px 13px; border-radius: 8px; font-size: 12.5px;
+      display: flex; align-items: center; gap: 10px; border: 1px solid;
+    }
+    .qa-item.warning { background: var(--amber-lt); border-color: var(--amber-bd); color: #92400e; }
+    .qa-item.info { background: var(--blue-lt); border-color: var(--blue-bd); color: #1e40af; }
+
+    .split-m1 { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; align-items: start; }
+    .preview-stage {
+      background: #0b1220; border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+      min-height: 440px; display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .preview-stage img { width: 100%; height: auto; display: block; }
+    .sheet-table-wrap { max-height: 540px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      position: sticky; top: 0; background: #f1f5f9; color: var(--slate);
+      text-align: left; padding: 8px 10px; font-weight: 700; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+    tr.selected-row td { background: var(--blue-lt); }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    }
+    .badge.sld { background: var(--blue-lt); color: var(--blue); }
+    .badge.filter { background: #f1f5f9; color: var(--muted); }
+    .badge.warn { background: var(--amber-lt); color: var(--amber); }
+    .badge.ok { background: var(--green-lt); color: var(--green); }
+    .badge.crit { background: var(--red-lt); color: var(--red); }
+
+    /* Module 2 & 3 Topology Workbench */
+    .scenario-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-bottom: 12px; padding: 10px 14px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 10px;
+    }
+    .topo-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+    .svg-wrap {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+      overflow: auto; position: relative; height: 670px;
+    }
+    .legend-row {
+      display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--slate);
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+
+    .cad-viewer {
+      position: relative; background: #0b1220; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .cad-viewer img { width: 100%; height: auto; display: block; }
+    .cad-highlight-box {
+      position: absolute; border: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.22);
+      border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28);
+      transition: all .22s ease; display: none;
+    }
+    .cad-highlight-label {
+      position: absolute; top: -26px; left: 0; background: #f59e0b; color: #0f172a;
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+    }
+    .sheet-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .sheet-pill {
+      padding: 4px 8px; font-size: 11.5px; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg); color: var(--slate); font-weight: 600;
+    }
+    .sheet-pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .result-box { max-height: 290px; overflow-y: auto; }
+    .path-card {
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 8px; background: var(--bg); font-size: 12px;
+    }
+    .path-chain { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 5px; }
+    .path-node-tag {
+      background: var(--card); border: 1px solid var(--blue-bd); color: var(--ink);
+      padding: 2px 6px; border-radius: 5px; font-size: 11.5px; cursor: pointer;
+    }
+    .impact-section { margin-bottom: 10px; }
+    .impact-item {
+      padding: 7px 10px; border-radius: 7px; margin-bottom: 5px; font-size: 12px;
+      border: 1px solid; cursor: pointer;
+    }
+    .impact-item.outage { background: var(--red-lt); border-color: var(--red-bd); color: #991b1b; }
+    .impact-item.degraded { background: var(--amber-lt); border-color: var(--amber-bd); color: #92400e; }
+
+    /* Custom Fault Controls */
+    .sim-controls {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .sim-controls select {
+      width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; font-size: 12px;
+    }
+
+    /* Module 4 Governance Grid */
+    .m4-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 16px; align-items: start; }
+    .issue-card {
+      border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 9px;
+      padding: 11px 13px; margin-bottom: 10px; background: var(--card);
+    }
+    .issue-card.warning { border-left-color: var(--amber); }
+    .issue-card.whitelisted { opacity: 0.55; border-left-color: var(--muted); }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--slate); margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; font-size: 12.5px;
+    }
+    .patch-row {
+      padding: 9px 11px; border: 1px solid var(--green-bd); background: var(--green-lt);
+      border-radius: 8px; margin-bottom: 8px; font-size: 12px;
+    }
+
+    @media (max-width: 1220px) {
+      .split-m1, .topo-grid, .m4-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">PT</div>
+      <div>
+        <h1>PowerTopo AI · 配电系统图智能解析与拓扑追踪</h1>
+        <span>CAD 多风格拆分 · 跨页与表格拓扑拼接 · 停电/去冗余仿真 · 双层补丁人机闭环</span>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('m1', this)">1. 多项目拆图与质检 (A/B/C)</button>
+      <button class="tab-btn" onclick="switchTab('m23', this)">2. 原图对照拓扑与故障模拟 (Project C)</button>
+      <button class="tab-btn" onclick="switchTab('m4', this)">3. 一致性自检与人工校对闭环</button>
+    </div>
+    <div class="header-metrics">
+      <span class="pill blue" id="hdr-nodes">节点 --</span>
+      <span class="pill green" id="hdr-patches">人工补丁 --</span>
+      <span class="pill red" id="hdr-issues">待处理缺陷 --</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== TAB 1: MODULE 1 ==================== -->
+    <section id="view-m1" class="panel-view active">
+      <div class="proj-bar" id="m1-proj-bar"></div>
+      <div class="kpi-grid" id="m1-kpis"></div>
+      <div class="qa-list" id="m1-qa-list"></div>
+
+      <div class="split-m1">
+        <div class="card">
+          <div class="card-title">
+            <span id="m1-preview-title">整套 CAD 自动拆分总览图</span>
+            <button class="btn sm" onclick="showOverviewPng()">回到全图总览</button>
+          </div>
+          <div class="preview-stage" id="m1-preview-stage">
+            <img id="m1-preview-img" src="" alt="CAD Preview" />
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px;">
+            提示：点击右侧任意带「预览」标签的子图可查看高清单张切片（严格按图框裁切、零相邻串图）；蓝色为配电系统图，虚线橙为无图框空间聚类挽救图。
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>子图清单、分类筛选与人工放行</span>
+            <div style="display:flex;gap:6px;">
+              <select id="m1-filter" onchange="renderManifestTable()" style="padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;">
+                <option value="all">显示全部子图</option>
+                <option value="sld">仅看配电系统图/电缆表</option>
+                <option value="review">仅看需人工复核项</option>
+                <option value="filtered">仅看已过滤无关图</option>
+              </select>
+            </div>
+          </div>
+          <div class="sheet-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:48px;">#</th>
+                  <th style="width:126px;">图号</th>
+                  <th>图名与识别方式</th>
+                  <th style="width:94px;">类别</th>
+                  <th style="width:82px;">纳入解析</th>
+                  <th style="width:110px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="m1-sheet-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MODULE 2 & 3 ==================== -->
+    <section id="view-m23" class="panel-view">
+      <div class="scenario-bar">
+        <strong style="font-size:12.5px;color:var(--slate);">快捷验收场景：</strong>
+        <button class="btn sm primary" onclick="runPresetTrace('C-S11::LOAD-IT-ROW1')">溯源：机房2-1 双路IT机柜#1</button>
+        <button class="btn sm danger" onclick="runPresetFault(['C-S15::1TR-01A'], [], [], '1TR-01A 2500kVA 变压器故障停电')">仿真：1TR-01A 变压器停电（停电 vs 去冗余）</button>
+        <button class="btn sm amber" onclick="runPresetFault(['C-S15::UTILITY-1A'], [], ['C-S19::1AH04A'], '市电1A失电 + 1AH04A柴发投入')">仿真：市电1A失电 + 柴发投入（后备维持）</button>
+        <button class="btn sm amber" onclick="runPresetFault(['C-S15::UTILITY-1A'], ['C-S19::1AH02A'], ['C-S19::1AH12A'], '市电1A失电 + 10kV母联1AH12A闭合跨页支援')">仿真：市电1A失电 + 10kV母联跨页支援</button>
+        <button class="btn sm" onclick="clearSimulation()">恢复正常态</button>
+      </div>
+
+      <div class="topo-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>Project C 五张关联系统图拼接拓扑（点击节点溯源并联动原图高亮）</span>
+            <span id="topo-mode-badge" class="badge ok">当前模式：正常态拓扑</span>
+          </div>
+          <div class="svg-wrap" id="svg-wrap">
+            <svg id="topo-svg" width="1020" height="960" viewBox="0 0 1020 960"></svg>
+          </div>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:#1d4ed8;"></i>溯源高亮路径</span>
+            <span><i class="legend-dot" style="background:#059669;"></i>正常双路/单路带电</span>
+            <span><i class="legend-dot" style="background:#d97706;"></i>失去冗余（双路降单路/仅后备）</span>
+            <span><i class="legend-dot" style="background:#dc2626;"></i>完全停电</span>
+            <span><i class="legend-dot" style="background:#0d9488;"></i>表格回路提取边（虚线）</span>
+            <span><i class="legend-dot" style="background:#f59e0b;"></i>待确认跨图歧义边（粗橙虚线）</span>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <!-- Original CAD side-by-side viewer -->
+          <div class="card">
+            <div class="card-title">
+              <span>原图溯源对照视窗</span>
+              <span id="cad-prov-tag" class="badge sld">点击左侧任意节点定位</span>
+            </div>
+            <div class="sheet-pills" id="core-sheet-pills"></div>
+            <div class="cad-viewer" id="cad-viewer">
+              <img id="cad-sheet-img" src="" alt="Core CAD Sheet" />
+              <div class="cad-highlight-box" id="cad-hl-box">
+                <div class="cad-highlight-label" id="cad-hl-label"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trace / Simulation Report & Custom Controls -->
+          <div class="card">
+            <div class="card-title">
+              <span id="analysis-title">上游溯源 / 故障影响分析结果</span>
+            </div>
+            <div class="result-box" id="analysis-result">
+              <p style="color:var(--muted);">点击左侧拓扑中的任意设备（如 <strong>机房2-1 IT机柜群 #1</strong>），即可查看它的完整上游供电路径，或点击上方仿真按钮模拟检修停电。</p>
+            </div>
+            <div class="sim-controls">
+              <div>
+                <label style="font-size:11.5px;color:var(--slate);font-weight:600;display:block;margin-bottom:4px;">自定义：选择故障设备 / 断开开关</label>
+                <select id="sim-fail-select"></select>
+              </div>
+              <div>
+                <label style="font-size:11.5px;color:var(--slate);font-weight:600;display:block;margin-bottom:4px;">可选：手动闭合常开(NO)联络/柴发开关</label>
+                <select id="sim-close-select"></select>
+              </div>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:8px;">
+              <button class="btn primary sm" onclick="runCustomSimulation()">运行自定义故障仿真</button>
+              <button class="btn sm" onclick="clearSimulation()">清空仿真</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MODULE 4 ==================== -->
+    <section id="view-m4" class="panel-view">
+      <div class="scenario-bar" style="justify-content:space-between;">
+        <div>
+          <strong style="font-size:13.5px;">双层架构增量验证：</strong>
+          <span style="font-size:12.5px;color:var(--slate);">原始解析结果存放在 <code>project-c_raw.json</code>，人工确认与修正按稳定业务锚点存放在 <code>project-c_patches.json</code>。</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn success" onclick="triggerReparse()">模拟重新解析底层 CAD（验证人工修正保留）</button>
+          <button class="btn danger" onclick="resetAllPatches()">重置补丁（恢复初始缺陷态）</button>
+        </div>
+      </div>
+
+      <div id="reparse-banner" class="qa-item info" style="display:none;margin-bottom:14px;"></div>
+
+      <div class="m4-grid">
+        <!-- Col 1: Consistency Issues -->
+        <div class="card">
+          <div class="card-title">
+            <span>自动一致性校验问题清单（5 类规则）</span>
+            <span id="m4-issue-badge" class="badge crit">--</span>
+          </div>
+          <div id="m4-issues-list"></div>
+        </div>
+
+        <!-- Col 2: Manual Edit & Patch Form -->
+        <div class="card">
+          <div class="card-title"><span>人工修正工作台（实时写入补丁层）</span></div>
+
+          <div style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;">
+            <h4 style="font-size:13px;margin-bottom:8px;color:var(--blue);">1. 修改设备属性 / 切换开关常态</h4>
+            <div class="form-group">
+              <label>选择目标节点</label>
+              <select id="edit-node-select" onchange="populateNodeEditor()"></select>
+            </div>
+            <div class="form-group">
+              <label>设备名称</label>
+              <input id="edit-node-name" type="text" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="form-group">
+                <label>开关常态</label>
+                <select id="edit-node-sw">
+                  <option value="NA">NA（非开关）</option>
+                  <option value="NC">NC（常闭通电）</option>
+                  <option value="NO">NO（常开隔离）</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>额定参数</label>
+                <input id="edit-node-rated" type="text" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>修正备注</label>
+              <input id="edit-node-note" type="text" placeholder="例如：现场核对图纸后确认状态" />
+            </div>
+            <button class="btn primary sm" onclick="submitNodeUpdate()">提交节点修正补丁</button>
+          </div>
+
+          <div>
+            <h4 style="font-size:13px;margin-bottom:8px;color:var(--blue);">2. 手动新增连接边（修复断链/改接）</h4>
+            <div class="form-group">
+              <label>上游起点（From）</label>
+              <select id="edge-from-select"></select>
+            </div>
+            <div class="form-group">
+              <label>下游终点（To）</label>
+              <select id="edge-to-select"></select>
+            </div>
+            <div class="form-group">
+              <label>备注说明</label>
+              <input id="edge-note" type="text" placeholder="例如：按修订云线改接至 B 段输出母线" />
+            </div>
+            <button class="btn primary sm" onclick="submitAddEdge()">新增连接边</button>
+          </div>
+        </div>
+
+        <!-- Col 3: Persistent Patch Audit Log -->
+        <div class="card">
+          <div class="card-title">
+            <span>持久化人工补丁层（human_patches.json）</span>
+            <span id="m4-patch-count" class="badge ok">0 条</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+            所有修正均绑定稳定业务锚点（如 <code>C-S19::1AH12A</code>）。点击上方「模拟重新解析底层 CAD」后，补丁将自动重放生效。
+          </p>
+          <div id="m4-patch-log"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STATE = {
+      projects: [],
+      currentProjId: "project-c",
+      manifest: null,
+      topoBundle: null,
+      activeCoreSheetId: "project-c-S15",
+      highlightNodes: new Set(),
+      highlightEdges: new Set(),
+      simOutageIds: new Set(),
+      simDegradedIds: new Set(),
+      selectedNodeId: null,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".panel-view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    // ===================== MODULE 1 =====================
+    async function loadProjects() {
+      const data = await api("/api/projects");
+      STATE.projects = data.projects;
+      const bar = document.getElementById("m1-proj-bar");
+      bar.innerHTML = "";
+      STATE.projects.forEach(p => {
+        const div = document.createElement("button");
+        div.className = "proj-chip" + (p.project_id === STATE.currentProjId ? " active" : "");
+        div.onclick = () => selectProject(p.project_id);
+        div.innerHTML = `
+          <h3>${p.project_label} ${p.has_deep_topology ? '<span class="badge ok">已含全链路拓扑</span>' : ''}</h3>
+          <p>实拆 <strong>${p.stats.total_sheets}</strong> 张 | 配电系统图 <strong>${p.stats.power_sld_count}</strong> 张 | 去重框 ${p.stats.deduped_frames} | 无框挽救 ${p.stats.rescued_frameless_sheets}</p>
+        `;
+        bar.appendChild(div);
+      });
+    }
+
+    async function selectProject(pid) {
+      STATE.currentProjId = pid;
+      await loadProjects();
+      STATE.manifest = await api(`/api/projects/${pid}/manifest`);
+      renderManifest();
+    }
+
+    function renderManifest() {
+      const m = STATE.manifest;
+      if (!m) return;
+      const s = m.stats;
+      document.getElementById("m1-kpis").innerHTML = `
+        <div class="kpi-box"><div class="k-label">CAD 图元总量</div><div class="k-val">${s.total_entities.toLocaleString()}</div></div>
+        <div class="kpi-box"><div class="k-label">实拆独立子图</div><div class="k-val" style="color:var(--blue)">${s.total_sheets}</div></div>
+        <div class="kpi-box"><div class="k-label">筛选配电系统图</div><div class="k-val" style="color:var(--green)">${s.power_sld_count}</div></div>
+        <div class="kpi-box"><div class="k-label">自动去重重叠框</div><div class="k-val">${s.deduped_frames}</div></div>
+        <div class="kpi-box"><div class="k-label">无框聚类挽救图</div><div class="k-val" style="color:var(--amber)">${s.rescued_frameless_sheets}</div></div>
+        <div class="kpi-box"><div class="k-label">过滤目录/说明/大样</div><div class="k-val" style="color:var(--slate)">${s.filtered_out_count}</div></div>
+      `;
+
+      const qaEl = document.getElementById("m1-qa-list");
+      qaEl.innerHTML = m.project_qa.map(q => `
+        <div class="qa-item ${q.severity}">
+          <strong>[${q.severity === "warning" ? "质检提醒" : "去重日志"}]</strong>
+          <span>${q.message}</span>
+        </div>
+      `).join("");
+
+      showOverviewPng();
+      renderManifestTable();
+    }
+
+    function showOverviewPng() {
+      if (!STATE.manifest) return;
+      document.getElementById("m1-preview-title").textContent = `${STATE.manifest.project_label} — 自动拆分总览图`;
+      document.getElementById("m1-preview-img").src = "/" + STATE.manifest.overview_png;
+    }
+
+    function previewSingleSheet(sheet) {
+      if (!sheet.preview_png) {
+        showToast("当前 Demo 为节省体积仅预渲染关键典型子图，已展示整套总览图。");
+        showOverviewPng();
+        return;
+      }
+      document.getElementById("m1-preview-title").textContent = `#${String(sheet.index).padStart(2,'0')} ${sheet.doc_no} · ${sheet.title}`;
+      document.getElementById("m1-preview-img").src = "/" + sheet.preview_png;
+    }
+
+    function renderManifestTable() {
+      const m = STATE.manifest;
+      if (!m) return;
+      const mode = document.getElementById("m1-filter").value;
+      const tbody = document.getElementById("m1-sheet-tbody");
+      const rows = m.sheets.filter(sh => {
+        if (mode === "sld") return sh.selected_for_topology;
+        if (mode === "review") return sh.human_review_status === "needs_review" || sh.qa_flags.length > 0;
+        if (mode === "filtered") return !sh.selected_for_topology;
+        return true;
+      });
+      tbody.innerHTML = rows.map(sh => {
+        const isWarn = sh.detection_method === "orphan_cluster" || sh.human_review_status === "needs_review";
+        return `
+          <tr>
+            <td><strong>#${String(sh.index).padStart(2,'0')}</strong></td>
+            <td style="font-family:Consolas,monospace;font-size:11.5px;">${sh.doc_no}</td>
+            <td>
+              <div style="font-weight:600;">${sh.title}</div>
+              <div style="font-size:11px;color:var(--muted);">
+                ${sh.detection_method === "orphan_cluster" ? '<span class="badge warn">无框空间聚类</span> ' : ''}
+                ${sh.qa_flags.includes("duplicate_title") ? '<span class="badge warn">重名消歧</span> ' : ''}
+                ${sh.human_review_status === "human_approved" ? '<span class="badge ok">人工已放行</span> ' : ''}
+                文本 ${sh.text_count} 条
+              </div>
+            </td>
+            <td><span class="badge ${sh.selected_for_topology ? 'sld' : 'filter'}">${sh.category_label}</span></td>
+            <td>
+              <input type="checkbox" ${sh.selected_for_topology ? "checked" : ""}
+                onchange="toggleSheetSelect('${sh.sheet_id}', this.checked)" />
+            </td>
+            <td>
+              <div style="display:flex;gap:4px;">
+                ${sh.preview_png ? `<button class="btn sm" onclick='previewSingleSheet(${JSON.stringify(sh).replace(/'/g, "&apos;")})'>预览</button>` : ''}
+                ${isWarn && sh.human_review_status !== "human_approved" ? `<button class="btn sm success" onclick="approveSheet('${sh.sheet_id}')">放行</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function toggleSheetSelect(sheetId, checked) {
+      await api(`/api/projects/${STATE.currentProjId}/sheets/${sheetId}/review`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ selected_for_topology: checked, human_review_status: "human_approved" }),
+      });
+      STATE.manifest = await api(`/api/projects/${STATE.currentProjId}/manifest`);
+      renderManifest();
+      showToast(`已更新子图 ${sheetId} 解析状态并持久化。`);
+    }
+
+    async function approveSheet(sheetId) {
+      await api(`/api/projects/${STATE.currentProjId}/sheets/${sheetId}/review`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ human_review_status: "human_approved" }),
+      });
+      STATE.manifest = await api(`/api/projects/${STATE.currentProjId}/manifest`);
+      renderManifest();
+      showToast(`已确认放行子图 ${sheetId}。`);
+    }
+
+    // ===================== MODULE 2, 3, 4 =====================
+    async function loadTopology() {
+      STATE.topoBundle = await api("/api/topology/project-c");
+      refreshHeaderBadges();
+      renderCoreSheetPills();
+      renderTopologySVG();
+      populateSimDropdowns();
+      renderModule4();
+    }
+
+    function refreshHeaderBadges() {
+      const b = STATE.topoBundle;
+      document.getElementById("hdr-nodes").textContent = `节点 ${b.topology.nodes.length} · 边 ${b.topology.edges.length}`;
+      const pc = b.topology.patch_summary.applied_count;
+      document.getElementById("hdr-patches").textContent = `人工补丁 ${pc} 条`;
+      const ic = b.consistency.total_issues;
+      const issueEl = document.getElementById("hdr-issues");
+      issueEl.textContent = ic === 0 ? "缺陷 0 项 (全部闭环)" : `待处理缺陷 ${ic} 项`;
+      issueEl.className = "pill " + (ic === 0 ? "green" : "red");
+    }
+
+    function renderCoreSheetPills() {
+      const sheets = STATE.topoBundle.topology.core_sheets || [];
+      const el = document.getElementById("core-sheet-pills");
+      el.innerHTML = sheets.map(sh => `
+        <button class="sheet-pill ${sh.sheet_id === STATE.activeCoreSheetId ? 'active' : ''}"
+          onclick="setCoreSheet('${sh.sheet_id}')">${sh.sheet_id.replace('project-c-','')} ${sh.title.slice(0,11)}</button>
+      `).join("");
+      const active = sheets.find(s => s.sheet_id === STATE.activeCoreSheetId) || sheets[0];
+      if (active) {
+        document.getElementById("cad-sheet-img").src = "/" + active.preview_png;
+      }
+    }
+
+    function setCoreSheet(sheetId, hlBox = null, hlLabel = "") {
+      STATE.activeCoreSheetId = sheetId;
+      renderCoreSheetPills();
+      const box = document.getElementById("cad-hl-box");
+      if (hlBox && hlBox.length === 4) {
+        box.style.display = "block";
+        box.style.left = (hlBox[0] * 100) + "%";
+        box.style.top = (hlBox[1] * 100) + "%";
+        box.style.width = (hlBox[2] * 100) + "%";
+        box.style.height = (hlBox[3] * 100) + "%";
+        document.getElementById("cad-hl-label").textContent = hlLabel;
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    const TIER_LABELS = [
+      "T0 外部电源/柴发",
+      "T1 10kV 进线断路器",
+      "T2 10kV 母线与母联",
+      "T3 10kV 馈线开关",
+      "T4 10/0.4kV 变压器",
+      "T5 0.4kV 母线与母联",
+      "T6 UPS 600kVA / 旁路",
+      "T7 UPS 输出母线",
+      "T8 列头柜 (表格提取)",
+      "T9 末端 IT / 动力负载",
+    ];
+
+    function nodeXY(n) {
+      const tier = n.layout ? n.layout.tier : 5;
+      const lane = n.layout ? n.layout.lane : 4;
+      const x = 148 + lane * 92;
+      const y = 44 + tier * 92;
+      return { x, y };
+    }
+
+    function renderTopologySVG() {
+      const svg = document.getElementById("topo-svg");
+      const topo = STATE.topoBundle.topology;
+      const energ = STATE.topoBundle.energization;
+      const nodesById = Object.fromEntries(topo.nodes.map(n => [n.anchor_id, n]));
+
+      const parts = [];
+      // Arrow defs
+      parts.push(`<defs>
+        <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+        <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
+        <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+      </defs>`);
+
+      // Tier guide bands
+      for (let t = 0; t < TIER_LABELS.length; t++) {
+        const y = 16 + t * 92;
+        parts.push(`<rect x="8" y="${y}" width="1004" height="84" rx="8" fill="${t % 2 === 0 ? '#f8fafc' : '#ffffff'}" stroke="#f1f5f9"/>`);
+        parts.push(`<text x="16" y="${y + 46}" font-size="11" font-weight="700" fill="#64748b">${TIER_LABELS[t]}</text>`);
+      }
+
+      const hasTrace = STATE.highlightNodes.size > 0;
+      const hasSim = STATE.simOutageIds.size > 0 || STATE.simDegradedIds.size > 0;
+
+      // Edges
+      for (const e of topo.edges) {
+        if (e.stitch_status === "human_rejected") continue;
+        const u = nodesById[e.from_anchor], v = nodesById[e.to_anchor];
+        if (!u || !v) continue;
+        const p1 = nodeXY(u), p2 = nodeXY(v);
+        const isHL = STATE.highlightEdges.has(e.edge_id);
+        const isAmbig = e.stitch_status === "ambiguous_pending";
+        const isTbl = e.edge_kind === "table_derived";
+        const isCross = e.edge_kind === "cross_sheet";
+
+        let stroke = "#94a3b8", sw = 1.8, dash = "", marker = "url(#arr-gray)", opacity = 0.85;
+        if (isTbl) { stroke = "#0d9488"; dash = "4,3"; marker = "url(#arr-teal)"; }
+        if (isCross) { stroke = "#3b82f6"; dash = "7,4"; marker = "url(#arr-blue)"; }
+        if (isAmbig) { stroke = "#f59e0b"; sw = 3.0; dash = "6,4"; marker = "url(#arr-amber)"; }
+        if (isHL) { stroke = "#1d4ed8"; sw = 3.6; dash = ""; marker = "url(#arr-blue)"; opacity = 1.0; }
+        else if (hasTrace) { opacity = 0.2; }
+
+        const my = (p1.y + p2.y) / 2;
+        const d = (Math.abs(p1.y - p2.y) < 10)
+          ? `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`
+          : `M ${p1.x} ${p1.y + 18} C ${p1.x} ${my}, ${p2.x} ${my}, ${p2.x} ${p2.y - 20}`;
+        parts.push(`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}" opacity="${opacity}" ${e.directionality === 'directed' ? `marker-end="${marker}"` : ''} />`);
+      }
+
+      // Nodes
+      for (const n of topo.nodes) {
+        const { x, y } = nodeXY(n);
+        const w = 132, h = 42;
+        const en = energ[n.anchor_id] || { status: "unpowered" };
+        const isHL = STATE.highlightNodes.has(n.anchor_id);
+        const isOut = STATE.simOutageIds.has(n.anchor_id);
+        const isDeg = STATE.simDegradedIds.has(n.anchor_id);
+        const isNO = n.switch_state === "NO";
+        const isSel = STATE.selectedNodeId === n.anchor_id;
+
+        let fill = "#ffffff", stroke = "#cbd5e1", txtCol = "#0f172a", op = 1.0;
+        if (en.status === "dual_redundant") { stroke = "#059669"; fill = "#ecfdf5"; }
+        else if (en.status === "single_primary") { stroke = "#3b82f6"; fill = "#eff6ff"; }
+        else if (en.status === "unpowered") { stroke = "#dc2626"; fill = "#fef2f2"; }
+
+        if (n.node_type === "utility_source") { fill = "#1e3a8a"; stroke = "#1e3a8a"; txtCol = "#ffffff"; }
+        if (n.node_type === "generator") { fill = "#7c2d12"; stroke = "#7c2d12"; txtCol = "#ffffff"; }
+        if (isNO) { fill = "#fffbeb"; stroke = "#d97706"; }
+
+        if (hasSim) {
+          if (isOut) { fill = "#fee2e2"; stroke = "#dc2626"; txtCol = "#991b1b"; }
+          else if (isDeg) { fill = "#fef3c7"; stroke = "#d97706"; txtCol = "#92400e"; }
+        }
+        if (isHL || isSel) { stroke = "#1d4ed8"; op = 1.0; }
+        else if (hasTrace) { op = 0.28; }
+
+        const shortName = n.name.length > 13 ? n.name.slice(0, 12) + "…" : n.name;
+        const swBadge = (n.switch_state === "NO" || n.switch_state === "NC")
+          ? `<rect x="${x + w/2 - 26}" y="${y - h/2 - 7}" width="26" height="14" rx="4" fill="${isNO ? '#d97706' : '#059669'}"/><text x="${x + w/2 - 13}" y="${y - h/2 + 3}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${n.switch_state}</text>`
+          : "";
+        const modBadge = n.human_modified
+          ? `<circle cx="${x - w/2 + 6}" cy="${y - h/2 + 6}" r="5" fill="#7c3aed"/>`
+          : "";
+
+        parts.push(`
+          <g style="cursor:pointer;opacity:${op};" onclick="onNodeClick('${n.anchor_id}')">
+            <rect x="${x - w/2}" y="${y - h/2}" width="${w}" height="${h}" rx="8"
+              fill="${fill}" stroke="${stroke}" stroke-width="${isHL || isOut || isDeg ? 2.8 : 1.6}"
+              stroke-dasharray="${isNO ? '5,3' : ''}" />
+            <text x="${x}" y="${y - 3}" text-anchor="middle" font-size="11" font-weight="700" fill="${txtCol}">${shortName}</text>
+            <text x="${x}" y="${y + 12}" text-anchor="middle" font-size="9.5" fill="${txtCol === '#ffffff' ? '#cbd5e1' : '#64748b'}">${n.rated_capacity || n.voltage_level}</text>
+            ${swBadge}${modBadge}
+          </g>
+        `);
+      }
+
+      svg.innerHTML = parts.join("");
+    }
+
+    async function onNodeClick(anchorId) {
+      STATE.selectedNodeId = anchorId;
+      STATE.simOutageIds.clear();
+      STATE.simDegradedIds.clear();
+      const node = STATE.topoBundle.topology.nodes.find(n => n.anchor_id === anchorId);
+      if (node && node.provenance) {
+        setCoreSheet(node.provenance.sheet_id, node.provenance.bbox_norm_px, `${node.name} (${node.provenance.extraction_source})`);
+        document.getElementById("cad-prov-tag").textContent = `出处：${node.provenance.sheet_id} · ${node.provenance.extraction_source === 'table' ? '表格提取' : '几何解析'}`;
+      }
+      const tr = await api(`/api/topology/project-c/trace?anchor=${encodeURIComponent(anchorId)}`);
+      STATE.highlightNodes = new Set(tr.highlighted_nodes);
+      STATE.highlightEdges = new Set(tr.highlighted_edges);
+      document.getElementById("topo-mode-badge").textContent = `当前模式：上游溯源 (${tr.target_name})`;
+      document.getElementById("topo-mode-badge").className = "badge sld";
+      renderTopologySVG();
+
+      const statusZh = {
+        dual_redundant: "双路主电源冗余供电",
+        single_primary: "单路主电源供电",
+        backup_only: "仅后备电源维持",
+        unpowered: "失电 / 无有效上游电源",
+      }[tr.status] || tr.status;
+
+      document.getElementById("analysis-title").textContent = `上游供电溯源：${tr.target_name}`;
+      const resEl = document.getElementById("analysis-result");
+      resEl.innerHTML = `
+        <div style="margin-bottom:8px;">
+          <span class="badge ${tr.status === 'dual_redundant' ? 'ok' : (tr.status === 'unpowered' ? 'crit' : 'sld')}">${statusZh}</span>
+          <span style="font-size:12px;color:var(--slate);margin-left:8px;">
+            独立主电源：<strong>${tr.primary_sources.map(s => s.name).join(" + ") || "无"}</strong>
+            | 跨及子图：${tr.involved_sheets.join(", ") || "无"}
+          </span>
+        </div>
+        ${tr.paths.length === 0 ? '<p style="color:var(--red);font-weight:600;">未找到有效上游通电路径，请前往模块 4 检查断链或开关常态。</p>' : ''}
+        ${tr.paths.map((p, idx) => `
+          <div class="path-card">
+            <strong>供电路径 #${idx + 1}（起点：${p[0].name}）</strong>
+            <div class="path-chain">
+              ${p.map(step => `<span class="path-node-tag" onclick="focusNodeOnCAD('${step.anchor_id}')">${step.name}</span>`).join(" → ")}
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function focusNodeOnCAD(anchorId) {
+      const node = STATE.topoBundle.topology.nodes.find(n => n.anchor_id === anchorId);
+      if (node && node.provenance) {
+        setCoreSheet(node.provenance.sheet_id, node.provenance.bbox_norm_px, node.name);
+      }
+    }
+
+    function runPresetTrace(anchorId) {
+      onNodeClick(anchorId);
+    }
+
+    async function runPresetFault(failedNodes, openSwitches, closedSwitches, label) {
+      STATE.highlightNodes.clear();
+      STATE.highlightEdges.clear();
+      const sim = await api("/api/topology/project-c/simulate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ failed_nodes: failedNodes, open_switches: openSwitches, closed_switches: closedSwitches }),
+      });
+      STATE.simOutageIds = new Set(sim.full_outage_ids);
+      STATE.simDegradedIds = new Set(sim.redundancy_lost_ids);
+      document.getElementById("topo-mode-badge").textContent = `故障仿真：${label}`;
+      document.getElementById("topo-mode-badge").className = "badge crit";
+      renderTopologySVG();
+
+      document.getElementById("analysis-title").textContent = `故障影响分析：${label}`;
+      document.getElementById("analysis-result").innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <span class="badge crit">完全停电：${sim.summary.full_outage_count} 台</span>
+          <span class="badge warn">失去冗余（未断电）：${sim.summary.redundancy_lost_count} 台</span>
+          <span class="badge ok">供电正常：${sim.summary.unaffected_count} 台</span>
+        </div>
+        <div class="impact-section">
+          <strong style="color:var(--red);font-size:12.5px;">完全停电设备（失去全部电源）：</strong>
+          ${sim.full_outage.length === 0 ? '<p style="font-size:12px;color:var(--green);margin-top:4px;">无设备完全停电。</p>' : sim.full_outage.map(x => `
+            <div class="impact-item outage" onclick="focusNodeOnCAD('${x.anchor_id}')">
+              <strong>${x.name}</strong> (${x.sheet_id}) — ${x.reason}
+            </div>
+          `).join("")}
+        </div>
+        <div class="impact-section">
+          <strong style="color:var(--amber);font-size:12.5px;">失去冗余设备（仍带电，可靠性下降）：</strong>
+          ${sim.redundancy_lost.length === 0 ? '<p style="font-size:12px;color:var(--muted);margin-top:4px;">无降级设备。</p>' : sim.redundancy_lost.map(x => `
+            <div class="impact-item degraded" onclick="focusNodeOnCAD('${x.anchor_id}')">
+              <strong>${x.name}</strong> (${x.sheet_id}) — ${x.reason}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function clearSimulation() {
+      STATE.highlightNodes.clear();
+      STATE.highlightEdges.clear();
+      STATE.simOutageIds.clear();
+      STATE.simDegradedIds.clear();
+      STATE.selectedNodeId = null;
+      document.getElementById("topo-mode-badge").textContent = "当前模式：正常态拓扑";
+      document.getElementById("topo-mode-badge").className = "badge ok";
+      document.getElementById("cad-hl-box").style.display = "none";
+      renderTopologySVG();
+    }
+
+    function populateSimDropdowns() {
+      const nodes = STATE.topoBundle.topology.nodes;
+      const failSel = document.getElementById("sim-fail-select");
+      failSel.innerHTML = nodes.map(n => `<option value="${n.anchor_id}">${n.name} (${n.anchor_id})</option>`).join("");
+      failSel.value = "C-S15::1TR-01A";
+
+      const noSwitches = nodes.filter(n => n.switch_state === "NO");
+      const closeSel = document.getElementById("sim-close-select");
+      closeSel.innerHTML = `<option value="">（不闭合任何常开开关）</option>` +
+        noSwitches.map(n => `<option value="${n.anchor_id}">闭合常开：${n.name}</option>`).join("");
+    }
+
+    function runCustomSimulation() {
+      const failId = document.getElementById("sim-fail-select").value;
+      const closeId = document.getElementById("sim-close-select").value;
+      const failNode = STATE.topoBundle.topology.nodes.find(n => n.anchor_id === failId);
+      const isSw = ["breaker", "isolator", "fuse", "tie_breaker"].includes(failNode.node_type);
+      runPresetFault(
+        isSw ? [] : [failId],
+        isSw ? [failId] : [],
+        closeId ? [closeId] : [],
+        `自定义仿真 (${failNode.name})`
+      );
+    }
+
+    // ===================== MODULE 4 =====================
+    function renderModule4() {
+      const b = STATE.topoBundle;
+      const chk = b.consistency;
+      const badge = document.getElementById("m4-issue-badge");
+      badge.textContent = chk.total_issues === 0 ? "0 缺陷 · 通过" : `${chk.total_issues} 项待处理`;
+      badge.className = "badge " + (chk.total_issues === 0 ? "ok" : "crit");
+
+      const listEl = document.getElementById("m4-issues-list");
+      if (chk.issues.length === 0) {
+        listEl.innerHTML = `<div class="qa-item info">所有 5 类电气一致性校验全部通过，未发现无源负载、悬空跨图、异常环路或伪双路冲突。</div>`;
+      } else {
+        listEl.innerHTML = chk.issues.map(iss => {
+          let quickBtns = "";
+          if (!iss.whitelisted) {
+            if (iss.category === "UNRESOLVED_XREF" && iss.target_anchor.startsWith("E-")) {
+              quickBtns = `
+                <button class="btn sm success" onclick="applyQuickPatch('confirm_stitch','${iss.target_anchor}',{},'对照原图核实 接至接至1AH12A 为笔误，确认母联跨页拼接')">确认跨图拼接</button>
+                <button class="btn sm danger" onclick="applyQuickPatch('reject_stitch','${iss.target_anchor}',{},'人工拒绝候选跨图连接')">拒绝连线</button>
+              `;
+            } else if (iss.category === "PSEUDO_DUAL_REDUNDANCY" && iss.target_anchor === "C-S11::LOAD-LIQUID-05") {
+              quickBtns = `
+                <button class="btn sm success" onclick="fixPseudoDualLiquid()">一键改接 RPPA-05B 至 UPS-OUT-B（消除伪双路）</button>
+              `;
+            } else if (iss.category === "ISOLATED_OR_SWITCH_ANOMALY") {
+              quickBtns = `
+                <button class="btn sm primary" onclick="applyQuickPatch('whitelist_issue','${iss.issue_id}',{},'核对图纸确认为真实备用柜，加白名单')">确认为备用柜（加白名单）</button>
+              `;
+            } else {
+              quickBtns = `<button class="btn sm" onclick="applyQuickPatch('whitelist_issue','${iss.issue_id}',{},'人工已复核')">标记已复核</button>`;
+            }
+          }
+          return `
+            <div class="issue-card ${iss.severity} ${iss.whitelisted ? 'whitelisted' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <span class="badge ${iss.severity === 'critical' ? 'crit' : 'warn'}">${iss.category_label}</span>
+                <span style="font-size:11px;color:var(--muted);">${iss.sheet_id || ''}</span>
+              </div>
+              <div style="font-size:12.5px;margin-bottom:5px;">${iss.message}</div>
+              <div style="font-size:11.5px;color:var(--slate);margin-bottom:8px;">建议：${iss.suggested_action}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">${quickBtns}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Populate editor dropdowns
+      const nodes = b.topology.nodes;
+      const opts = nodes.map(n => `<option value="${n.anchor_id}">${n.name} [${n.anchor_id}]</option>`).join("");
+      const editSel = document.getElementById("edit-node-select");
+      const prevEdit = editSel.value;
+      editSel.innerHTML = opts;
+      if (prevEdit) editSel.value = prevEdit;
+      populateNodeEditor();
+
+      document.getElementById("edge-from-select").innerHTML = opts;
+      document.getElementById("edge-to-select").innerHTML = opts;
+
+      // Render Patch Audit Log
+      const ps = b.topology.patch_summary;
+      document.getElementById("m4-patch-count").textContent = `${ps.applied_count} 条已生效`;
+      const logEl = document.getElementById("m4-patch-log");
+      if (ps.applied.length === 0) {
+        logEl.innerHTML = `<p style="font-size:12px;color:var(--muted);">当前尚无人工补丁。可在左侧一键修复缺陷，或在中间表单手动修改节点与连线。</p>`;
+      } else {
+        logEl.innerHTML = ps.applied.slice().reverse().map(p => `
+          <div class="patch-row">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${p.patch_id} · ${p.op}</strong>
+              <button class="btn sm danger" onclick="undoPatch('${p.patch_id}')">撤销</button>
+            </div>
+            <div style="font-family:Consolas,monospace;font-size:11px;color:var(--blue);margin:2px 0;">锚点：${p.target_anchor}</div>
+            <div style="color:var(--slate);">${p.note || JSON.stringify(p.payload)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">${p.timestamp} · 状态：重放生效</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function populateNodeEditor() {
+      const id = document.getElementById("edit-node-select").value;
+      const n = STATE.topoBundle.topology.nodes.find(x => x.anchor_id === id);
+      if (!n) return;
+      document.getElementById("edit-node-name").value = n.name;
+      document.getElementById("edit-node-sw").value = n.switch_state || "NA";
+      document.getElementById("edit-node-rated").value = n.rated_capacity || "";
+    }
+
+    async function applyQuickPatch(op, targetAnchor, payload, note) {
+      STATE.topoBundle = await api("/api/topology/project-c/patches", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ op, target_anchor: targetAnchor, payload, note }),
+      });
+      refreshHeaderBadges();
+      renderTopologySVG();
+      renderModule4();
+      showToast(`补丁已持久化并实时重算：${note}`);
+    }
+
+    async function fixPseudoDualLiquid() {
+      // Delete miswired A-side edge to RPPA-05B, add clean B-side edge from UPS-OUT-B -> RPPA-05B
+      await api("/api/topology/project-c/patches", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ op: "delete_edge", target_anchor: "E-36-MISWIRED-B", payload: {}, note: "删除批注0105误接至A段母线的错误边" }),
+      });
+      STATE.topoBundle = await api("/api/topology/project-c/patches", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          op: "add_edge",
+          target_anchor: "E-HUMAN-RPPA05B",
+          payload: { from_anchor: "C-S17::UPS-OUT-B", to_anchor: "C-S11::RPPA-05B", directionality: "directed", edge_kind: "table_derived", raw_ref_text: "人工核正：01AN-02B → RPPA-05B" },
+          note: "将液冷列头柜 RPPA-05B 改接至独立 B 路母线 01AN-02B，恢复真 2N 冗余",
+        }),
+      });
+      refreshHeaderBadges();
+      renderTopologySVG();
+      renderModule4();
+      showToast("已修正液冷集群伪双路共源冲突！回到 Tab 2 重跑 1TR-01A 停电仿真可见其不再掉电。");
+    }
+
+    async function submitNodeUpdate() {
+      const anchor = document.getElementById("edit-node-select").value;
+      const payload = {
+        name: document.getElementById("edit-node-name").value.trim(),
+        switch_state: document.getElementById("edit-node-sw").value,
+        rated_capacity: document.getElementById("edit-node-rated").value.trim(),
+      };
+      const note = document.getElementById("edit-node-note").value.trim() || "人工修改节点属性";
+      await applyQuickPatch("update_node", anchor, payload, note);
+    }
+
+    async function submitAddEdge() {
+      const fromA = document.getElementById("edge-from-select").value;
+      const toA = document.getElementById("edge-to-select").value;
+      if (fromA === toA) { showToast("起点和终点不能相同"); return; }
+      const note = document.getElementById("edge-note").value.trim() || "人工新增连接边";
+      await applyQuickPatch("add_edge", `EDGE-${Date.now()}`, { from_anchor: fromA, to_anchor: toA, directionality: "directed" }, note);
+    }
+
+    async function undoPatch(patchId) {
+      STATE.topoBundle = await api(`/api/topology/project-c/patches/${patchId}`, { method: "DELETE" });
+      refreshHeaderBadges();
+      renderTopologySVG();
+      renderModule4();
+      showToast(`已撤销补丁 ${patchId}`);
+    }
+
+    async function triggerReparse() {
+      const res = await api("/api/topology/project-c/reparse", { method: "POST" });
+      STATE.topoBundle = res;
+      refreshHeaderBadges();
+      renderTopologySVG();
+      renderModule4();
+      const banner = document.getElementById("reparse-banner");
+      banner.style.display = "flex";
+      banner.innerHTML = `<strong>[底层重跑验证通过]</strong><span>${res.reparse_notice}</span>`;
+      showToast("底层 CAD 已重新解析，人工补丁 100% 自动保留！");
+    }
+
+    async function resetAllPatches() {
+      STATE.topoBundle = await api("/api/topology/project-c/reset-patches", { method: "POST" });
+      document.getElementById("reparse-banner").style.display = "none";
+      refreshHeaderBadges();
+      renderTopologySVG();
+      renderModule4();
+      showToast("已清空所有人工补丁，恢复初始自动解析缺陷态。");
+    }
+
+    // Boot
+    (async function init() {
+      await selectProject("project-c");
+      await loadTopology();
+    })();
+  </script>
+</body>
+</html>
