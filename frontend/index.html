@@ -3,1131 +3,1984 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PowerTopo AI — 数据中心配电系统图智能解析与拓扑追踪工作台</title>
+  <title>PowerTopo — 数据中心配电拓扑助手</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --slate: #475569;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --blue: #1d4ed8;
-      --blue-lt: #eff6ff;
-      --blue-bd: #bfdbfe;
-      --green: #059669;
-      --green-lt: #ecfdf5;
-      --green-bd: #a7f3d0;
-      --amber: #d97706;
-      --amber-lt: #fffbeb;
-      --amber-bd: #fde68a;
-      --red: #dc2626;
-      --red-lt: #fef2f2;
-      --red-bd: #fecaca;
-      --purple: #7c3aed;
-      --purple-lt: #f5f3ff;
-      --teal: #0d9488;
+      --bg: #f5f5f7;
+      --bg-elevated: #ffffff;
+      --bg-subtle: rgba(118, 118, 128, 0.08);
+      --ink: #1d1d1f;
+      --ink-secondary: #515154;
+      --ink-tertiary: #86868b;
+      --hairline: rgba(0, 0, 0, 0.08);
+      --hairline-strong: rgba(0, 0, 0, 0.14);
+
+      /* Apple System Semantic Colors */
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --accent-soft: rgba(0, 113, 227, 0.10);
+      --green: #248a3d;
+      --green-bright: #34c759;
+      --green-soft: rgba(52, 199, 89, 0.13);
+      --orange: #c96a00;
+      --orange-bright: #ff9500;
+      --orange-soft: rgba(255, 149, 0, 0.14);
+      --red: #d70015;
+      --red-bright: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.12);
+      --purple: #8944ab;
+      --teal: #008299;
+
+      /* Translucent Materials (§12) */
+      --glass-chrome: rgba(255, 255, 255, 0.76);
+      --glass-sheet: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05);
+
+      --r-sm: 10px;
+      --r-md: 16px;
+      --r-lg: 22px;
+      --r-pill: 999px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      font: 400 14px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color: var(--ink);
-      font-size: 13.5px;
-      line-height: 1.5;
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      font-optical-sizing: auto;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
     }
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
-      height: 60px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-mark {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: var(--blue); color: #fff;
-      display: grid; place-items: center; font-weight: 700; font-size: 15px;
-    }
-    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
-    .brand span { font-size: 12px; color: var(--muted); display: block; }
-    .tabs { display: flex; gap: 6px; }
-    .tab-btn {
-      border: 1px solid var(--border); background: var(--bg); color: var(--slate);
-      padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
-      transition: all .15s;
-    }
-    .tab-btn:hover { border-color: var(--blue-bd); color: var(--blue); }
-    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .header-metrics { display: flex; gap: 8px; align-items: center; }
-    .pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--bg); color: var(--slate);
-    }
-    .pill.red { background: var(--red-lt); border-color: var(--red-bd); color: var(--red); }
-    .pill.green { background: var(--green-lt); border-color: var(--green-bd); color: var(--green); }
-    .pill.blue { background: var(--blue-lt); border-color: var(--blue-bd); color: var(--blue); }
-    .pill.amber { background: var(--amber-lt); border-color: var(--amber-bd); color: var(--amber); }
 
-    main { max-width: 1680px; margin: 0 auto; padding: 18px 24px 36px; }
-    .panel-view { display: none; }
-    .panel-view.active { display: block; }
+    /* ==================== Translucent Top Chrome (§12) ==================== */
+    .topbar-wrap {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 60;
+      pointer-events: none;
+      padding: 12px 24px 0;
+    }
+    .topbar-fade {
+      position: fixed;
+      top: 0; left: 0; right: 0; height: 84px;
+      background: linear-gradient(to bottom, rgba(245, 245, 247, 0.92) 0%, rgba(245, 245, 247, 0.55) 60%, rgba(245, 245, 247, 0) 100%);
+      pointer-events: none;
+      z-index: 55;
+    }
+    .topbar {
+      pointer-events: auto;
+      max-width: 1560px;
+      margin: 0 auto;
+      height: 54px;
+      padding: 0 14px 0 18px;
+      border-radius: var(--r-pill);
+      background: var(--glass-chrome);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
 
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px;
+    .brand {
+      display: flex; align-items: center; gap: 10px; min-width: 180px;
     }
-    .card-title {
-      font-size: 14.5px; font-weight: 700; color: var(--ink);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 12px;
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(145deg, #1a8cff 0%, #0066cc 100%);
+      box-shadow: 0 2px 8px rgba(0, 113, 227, 0.30);
+      display: grid; place-items: center; color: #fff;
     }
+    .brand-name {
+      font-size: 15px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink);
+    }
+
+    /* Apple Segmented Control with Spring Sliding Thumb */
+    .segmented {
+      position: relative;
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--r-pill);
+      background: rgba(118, 118, 128, 0.11);
+      user-select: none;
+    }
+    .seg-thumb {
+      position: absolute;
+      top: 3px; left: 3px; height: calc(100% - 6px);
+      border-radius: var(--r-pill);
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+      will-change: transform, width;
+      pointer-events: none;
+    }
+    .seg-btn {
+      position: relative; z-index: 2;
+      border: none; background: transparent;
+      padding: 6px 18px;
+      border-radius: var(--r-pill);
+      font-size: 13.5px; font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: color 160ms ease;
+      white-space: nowrap;
+    }
+    .seg-btn.active { color: var(--ink); font-weight: 600; }
+    .seg-btn:active { transform: scale(0.97); transition: transform 90ms ease-out; }
+
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 13px; border-radius: var(--r-pill);
+      font-size: 12.5px; font-weight: 500;
+      border: none; cursor: pointer;
+      background: var(--bg-subtle); color: var(--ink-secondary);
+      transition: transform 90ms ease-out, background 150ms ease;
+    }
+    .status-chip:hover { background: rgba(118, 118, 128, 0.14); }
+    .status-chip:active { transform: scale(0.96); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); }
+    .status-dot.warn { background: var(--red-bright); box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.18); }
+
+    /* ==================== Tactile Controls (§1 Response) ==================== */
     .btn {
-      border: 1px solid var(--border); background: var(--card); color: var(--ink);
-      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
-      transition: all .14s; display: inline-flex; align-items: center; gap: 5px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--hairline);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 8px 15px;
+      border-radius: var(--r-pill);
+      font-size: 13px; font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: background 140ms ease, border-color 140ms ease, transform 90ms ease-out;
+      user-select: none;
     }
-    .btn:hover { background: var(--bg); border-color: #cbd5e1; }
-    .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .btn.primary:hover { background: #1e40af; }
-    .btn.success { background: var(--green); color: #fff; border-color: var(--green); }
-    .btn.success:hover { background: #047857; }
-    .btn.danger { background: var(--red-lt); color: var(--red); border-color: var(--red-bd); }
-    .btn.danger:hover { background: #fee2e2; }
-    .btn.amber { background: var(--amber-lt); color: var(--amber); border-color: var(--amber-bd); }
-    .btn.sm { padding: 4px 9px; font-size: 12px; }
+    .btn:hover { background: #fafafa; border-color: var(--hairline-strong); }
+    .btn:active { transform: scale(0.96); }
+    .btn.primary {
+      background: var(--accent); color: #fff; border-color: transparent;
+      box-shadow: 0 2px 10px rgba(0, 113, 227, 0.25);
+    }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.soft-blue { background: var(--accent-soft); color: var(--accent); border-color: transparent; box-shadow: none; }
+    .btn.soft-blue:hover { background: rgba(0, 113, 227, 0.16); }
+    .btn.soft-green { background: var(--green-soft); color: var(--green); border-color: transparent; box-shadow: none; }
+    .btn.soft-green:hover { background: rgba(52, 199, 89, 0.20); }
+    .btn.soft-red { background: var(--red-soft); color: var(--red); border-color: transparent; box-shadow: none; }
+    .btn.soft-red:hover { background: rgba(255, 59, 48, 0.18); }
+    .btn.soft-orange { background: var(--orange-soft); color: var(--orange); border-color: transparent; box-shadow: none; }
+    .btn.sm { padding: 5px 12px; font-size: 12.5px; }
 
-    .toast {
-      position: fixed; right: 24px; bottom: 24px; z-index: 90;
-      background: #0f172a; color: #f8fafc; padding: 12px 18px; border-radius: 10px;
-      max-width: 480px; font-size: 13px; box-shadow: 0 10px 25px rgba(15,23,42,.22);
+    /* Native Apple Switch */
+    .apple-switch {
+      position: relative; display: inline-block; width: 40px; height: 24px; flex-shrink: 0;
+    }
+    .apple-switch input { opacity: 0; width: 0; height: 0; }
+    .apple-slider {
+      position: absolute; inset: 0; cursor: pointer;
+      background: rgba(120, 120, 128, 0.22);
+      border-radius: 999px;
+      transition: background 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apple-slider::before {
+      content: ""; position: absolute; left: 2px; top: 2px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18), 0 0.5px 1px rgba(0, 0, 0, 0.1);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apple-switch input:checked + .apple-slider { background: var(--green-bright); }
+    .apple-switch input:checked + .apple-slider::before { transform: translateX(16px); }
+
+    /* ==================== Page Views ==================== */
+    .view { display: none; padding-top: 84px; min-height: 100vh; }
+    .view.active { display: block; animation: viewFade 220ms ease-out; }
+    @keyframes viewFade { from { opacity: 0; } to { opacity: 1; } }
+
+    .container { max-width: 1480px; margin: 0 auto; padding: 8px 28px 56px; }
+
+    .page-head { margin-bottom: 22px; }
+    .page-head h2 {
+      font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .page-head p {
+      font-size: 15px; color: var(--ink-secondary); margin-top: 6px; max-width: 780px;
+    }
+
+    /* ==================== VIEW 1: 整理图纸 ==================== */
+    .proj-cards {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px;
+    }
+    .proj-card {
+      background: var(--bg-elevated);
+      border-radius: var(--r-md);
+      padding: 18px 20px;
+      border: 1.5px solid transparent;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 110ms ease-out, box-shadow 180ms ease, border-color 160ms ease;
+    }
+    .proj-card:hover { box-shadow: var(--shadow-md); }
+    .proj-card:active { transform: scale(0.985); }
+    .proj-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.10), var(--shadow-md);
+    }
+    .proj-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .proj-tag { font-size: 12px; font-weight: 600; color: var(--accent); }
+    .proj-card h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 6px; }
+    .proj-card .desc { font-size: 13px; color: var(--ink-secondary); }
+    .proj-card .nums {
+      display: flex; gap: 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hairline);
+    }
+    .proj-card .nums div strong { display: block; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .proj-card .nums div span { font-size: 11.5px; color: var(--ink-tertiary); }
+
+    .qa-strip {
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px;
+    }
+    .qa-note {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 16px; border-radius: var(--r-sm);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-sm);
+      font-size: 13.5px; color: var(--ink);
+    }
+    .qa-note .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+    .qa-note.warning .dot { background: var(--orange-bright); }
+    .qa-note.info .dot { background: var(--accent); }
+
+    .m1-workspace {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start;
+    }
+    .surface {
+      background: var(--bg-elevated);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .surface-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .surface-head h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+
+    .cad-stage {
+      background: #111318;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      min-height: 460px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      cursor: zoom-in;
+    }
+    .cad-stage img { width: 100%; height: auto; display: block; transition: opacity 200ms ease; }
+    .stage-caption {
+      font-size: 12.5px; color: var(--ink-tertiary); margin-top: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fpill {
+      border: none; background: var(--bg-subtle); color: var(--ink-secondary);
+      padding: 5px 12px; border-radius: var(--r-pill); font-size: 12.5px; font-weight: 500;
+      cursor: pointer; transition: all 140ms ease;
+    }
+    .fpill.active { background: var(--ink); color: #fff; }
+    .fpill:active { transform: scale(0.96); }
+
+    .sheet-list {
+      max-height: 520px; overflow-y: auto; margin-top: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+      padding-right: 4px;
+    }
+    .sheet-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 14px; border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 90ms ease-out;
+    }
+    .sheet-row:hover { background: #eceef2; }
+    .sheet-row.active { background: var(--accent-soft); border-color: rgba(0, 113, 227, 0.25); }
+    .sheet-row-left { min-width: 0; flex: 1; }
+    .sheet-row-title { font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sheet-row-meta { font-size: 12px; color: var(--ink-tertiary); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tag-soft {
+      font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px;
+      background: rgba(0, 0, 0, 0.05); color: var(--ink-secondary);
+    }
+    .tag-soft.blue { background: var(--accent-soft); color: var(--accent); }
+    .tag-soft.orange { background: var(--orange-soft); color: var(--orange); }
+    .tag-soft.green { background: var(--green-soft); color: var(--green); }
+    .sheet-row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    /* ==================== VIEW 2: FLUID TOPOLOGY CANVAS (Apple Maps/Freeform feel) ==================== */
+    #view-canvas {
+      padding-top: 0;
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f2f3f7 100%);
+    }
+    .canvas-viewport {
+      position: absolute;
+      inset: 0;
+      cursor: grab;
+      touch-action: none;
+      overflow: hidden;
+    }
+    .canvas-viewport.dragging { cursor: grabbing; }
+    .canvas-world {
+      position: absolute;
+      top: 0; left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* Subtle dot grid on canvas */
+    .canvas-grid-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.5;
+    }
+
+    /* Floating Canvas Prompt Pill (top-left below navbar) */
+    .canvas-guide {
+      position: fixed;
+      top: 80px; left: 24px; z-index: 40;
+      background: var(--glass-chrome);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), var(--shadow-sm);
+      border-radius: var(--r-md);
+      padding: 12px 16px;
+      max-width: 340px;
+    }
+    .canvas-guide h4 { font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+    .canvas-guide p { font-size: 12px; color: var(--ink-secondary); margin-top: 3px; line-height: 1.45; }
+
+    /* Floating Zoom Controls (bottom-left) */
+    .zoom-dock {
+      position: fixed; left: 24px; bottom: 24px; z-index: 45;
+      display: flex; align-items: center; gap: 2px;
+      padding: 4px;
+      border-radius: var(--r-pill);
+      background: var(--glass-chrome);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), var(--shadow-md);
+    }
+    .zoom-dock button {
+      border: none; background: transparent; color: var(--ink);
+      height: 32px; min-width: 34px; padding: 0 10px;
+      border-radius: var(--r-pill); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background 120ms ease, transform 80ms ease;
+    }
+    .zoom-dock button:hover { background: rgba(0,0,0,0.06); }
+    .zoom-dock button:active { transform: scale(0.94); }
+
+    /* Floating Bottom Scenario Dock ("你想试什么？") */
+    .action-dock {
+      position: fixed;
+      left: 50%; bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 8px;
+      border-radius: var(--r-pill);
+      background: var(--glass-chrome);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-lg);
+      max-width: calc(100vw - 260px);
+      overflow-x: auto;
+    }
+    .dock-btn {
+      border: none; background: transparent; color: var(--ink);
+      padding: 8px 14px; border-radius: var(--r-pill);
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease, transform 90ms ease-out;
+    }
+    .dock-btn:hover { background: rgba(0, 0, 0, 0.06); }
+    .dock-btn:active { transform: scale(0.95); }
+    .dock-btn.active { background: var(--ink); color: #fff; font-weight: 600; }
+    .dock-btn.active.danger { background: var(--red-bright); color: #fff; }
+    .dock-btn.active.warn { background: var(--orange-bright); color: #fff; }
+    .dock-sep { width: 1px; height: 20px; background: var(--hairline-strong); margin: 0 2px; flex-shrink: 0; }
+
+    /* Anchored Custom Fault Popover (§7 Origin-anchored) */
+    .custom-popover {
+      position: fixed;
+      left: 50%; bottom: 84px;
+      transform: translateX(-50%) scale(0.92);
+      transform-origin: bottom center;
+      opacity: 0; pointer-events: none;
+      z-index: 50;
+      width: 420px;
+      padding: 18px;
+      border-radius: var(--r-lg);
+      background: var(--glass-sheet);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-lg);
+      transition: opacity 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .custom-popover.open {
+      opacity: 1; pointer-events: auto;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Right-side Floating Inspector Sheet (Spring Animated, Non-blocking §12) */
+    .inspector {
+      position: fixed;
+      top: 80px; right: 20px; bottom: 92px;
+      width: 410px;
+      z-index: 48;
+      border-radius: var(--r-lg);
+      background: var(--glass-sheet);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-lg);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      will-change: transform, opacity;
+      transform: translateX(460px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .inspector.visible { pointer-events: auto; }
+    .insp-head {
+      padding: 16px 18px 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .insp-head > div { min-width: 0; flex: 1; }
+    .insp-head h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
+    .insp-head .sub { font-size: 12.5px; color: var(--ink-secondary); margin-top: 3px; overflow-wrap: anywhere; }
+    .close-round {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: rgba(118, 118, 128, 0.14); color: var(--ink-secondary);
+      font-size: 15px; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+      transition: transform 90ms ease, background 120ms ease;
+    }
+    .close-round:hover { background: rgba(118, 118, 128, 0.22); color: var(--ink); }
+    .close-round:active { transform: scale(0.92); }
+    .insp-body {
+      padding: 16px 18px 20px;
+      overflow-y: auto; overflow-x: hidden; flex: 1;
+      display: flex; flex-direction: column; gap: 16px;
+      width: 100%;
+    }
+    .insp-body > * { min-width: 0; max-width: 100%; }
+
+    .human-verdict {
+      padding: 14px 16px; border-radius: 14px;
+      background: var(--bg);
+    }
+    .human-verdict.good { background: var(--green-soft); }
+    .human-verdict.warn { background: var(--orange-soft); }
+    .human-verdict.bad { background: var(--red-soft); }
+    .human-verdict .v-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .human-verdict .v-desc { font-size: 13px; color: var(--ink-secondary); margin-top: 5px; line-height: 1.5; }
+
+    .cad-mini-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #111318;
+      cursor: zoom-in;
+      border: 1px solid var(--hairline);
+    }
+    .cad-mini-wrap img { width: 100%; max-width: 100%; height: auto; display: block; }
+    .cad-loupe-box {
+      position: absolute;
+      border: 2.5px solid #ff9f0a;
+      background: rgba(255, 159, 10, 0.22);
+      border-radius: 5px;
+      box-shadow: 0 0 0 4px rgba(255, 159, 10, 0.26);
+      pointer-events: none;
       display: none;
     }
-    .toast.show { display: block; }
-
-    /* Module 1 layout */
-    .proj-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .proj-chip {
-      flex: 1; min-width: 260px; padding: 12px 16px; border-radius: 10px;
-      border: 2px solid var(--border); background: var(--card); cursor: pointer; text-align: left;
-    }
-    .proj-chip.active { border-color: var(--blue); background: var(--blue-lt); }
-    .proj-chip h3 { font-size: 14px; margin-bottom: 4px; }
-    .proj-chip p { font-size: 12px; color: var(--slate); }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
-    .kpi-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; }
-    .kpi-box .k-label { font-size: 11.5px; color: var(--muted); }
-    .kpi-box .k-val { font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 2px; }
-
-    .qa-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
-    .qa-item {
-      padding: 9px 13px; border-radius: 8px; font-size: 12.5px;
-      display: flex; align-items: center; gap: 10px; border: 1px solid;
-    }
-    .qa-item.warning { background: var(--amber-lt); border-color: var(--amber-bd); color: #92400e; }
-    .qa-item.info { background: var(--blue-lt); border-color: var(--blue-bd); color: #1e40af; }
-
-    .split-m1 { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; align-items: start; }
-    .preview-stage {
-      background: #0b1220; border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
-      min-height: 440px; display: flex; align-items: center; justify-content: center; position: relative;
-    }
-    .preview-stage img { width: 100%; height: auto; display: block; }
-    .sheet-table-wrap { max-height: 540px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th {
-      position: sticky; top: 0; background: #f1f5f9; color: var(--slate);
-      text-align: left; padding: 8px 10px; font-weight: 700; border-bottom: 1px solid var(--border);
-    }
-    td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-    tr:hover td { background: #f8fafc; }
-    tr.selected-row td { background: var(--blue-lt); }
-    .badge {
-      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
-    }
-    .badge.sld { background: var(--blue-lt); color: var(--blue); }
-    .badge.filter { background: #f1f5f9; color: var(--muted); }
-    .badge.warn { background: var(--amber-lt); color: var(--amber); }
-    .badge.ok { background: var(--green-lt); color: var(--green); }
-    .badge.crit { background: var(--red-lt); color: var(--red); }
-
-    /* Module 2 & 3 Topology Workbench */
-    .scenario-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      margin-bottom: 12px; padding: 10px 14px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 10px;
-    }
-    .topo-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
-    .svg-wrap {
-      background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
-      overflow: auto; position: relative; height: 670px;
-    }
-    .legend-row {
-      display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--slate);
-      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
-    }
-    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
-
-    .cad-viewer {
-      position: relative; background: #0b1220; border-radius: 10px; overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .cad-viewer img { width: 100%; height: auto; display: block; }
-    .cad-highlight-box {
-      position: absolute; border: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.22);
-      border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28);
-      transition: all .22s ease; display: none;
-    }
-    .cad-highlight-label {
-      position: absolute; top: -26px; left: 0; background: #f59e0b; color: #0f172a;
-      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap;
-    }
-    .sheet-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-    .sheet-pill {
-      padding: 4px 8px; font-size: 11.5px; border-radius: 6px; cursor: pointer;
-      border: 1px solid var(--border); background: var(--bg); color: var(--slate); font-weight: 600;
-    }
-    .sheet-pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-    .result-box { max-height: 290px; overflow-y: auto; }
-    .path-card {
-      padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
-      margin-bottom: 8px; background: var(--bg); font-size: 12px;
-    }
-    .path-chain { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 5px; }
-    .path-node-tag {
-      background: var(--card); border: 1px solid var(--blue-bd); color: var(--ink);
-      padding: 2px 6px; border-radius: 5px; font-size: 11.5px; cursor: pointer;
-    }
-    .impact-section { margin-bottom: 10px; }
-    .impact-item {
-      padding: 7px 10px; border-radius: 7px; margin-bottom: 5px; font-size: 12px;
-      border: 1px solid; cursor: pointer;
-    }
-    .impact-item.outage { background: var(--red-lt); border-color: var(--red-bd); color: #991b1b; }
-    .impact-item.degraded { background: var(--amber-lt); border-color: var(--amber-bd); color: #92400e; }
-
-    /* Custom Fault Controls */
-    .sim-controls {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
-    }
-    .sim-controls select {
-      width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; font-size: 12px;
+    .cad-mini-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--ink-tertiary); margin-bottom: 6px;
     }
 
-    /* Module 4 Governance Grid */
-    .m4-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 16px; align-items: start; }
-    .issue-card {
-      border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 9px;
-      padding: 11px 13px; margin-bottom: 10px; background: var(--card);
+    .chain-card {
+      background: var(--bg); border-radius: 12px; padding: 11px 13px;
     }
-    .issue-card.warning { border-left-color: var(--amber); }
-    .issue-card.whitelisted { opacity: 0.55; border-left-color: var(--muted); }
-    .form-group { margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--slate); margin-bottom: 4px; }
-    .form-group input, .form-group select {
-      width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; font-size: 12.5px;
+    .chain-card h5 { font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 7px; }
+    .chain-steps { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .chain-pill {
+      padding: 3px 8px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      background: #fff; color: var(--ink); border: 1px solid var(--hairline);
+      cursor: pointer; transition: border-color 120ms ease;
     }
-    .patch-row {
-      padding: 9px 11px; border: 1px solid var(--green-bd); background: var(--green-lt);
-      border-radius: 8px; margin-bottom: 8px; font-size: 12px;
+    .chain-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+    .impact-row {
+      padding: 10px 12px; border-radius: 11px; margin-bottom: 6px;
+      cursor: pointer; transition: transform 90ms ease;
+    }
+    .impact-row:active { transform: scale(0.985); }
+    .impact-row.outage { background: var(--red-soft); }
+    .impact-row.degraded { background: var(--orange-soft); }
+    .impact-row strong { font-size: 13px; display: block; }
+    .impact-row span { font-size: 12px; color: var(--ink-secondary); }
+
+    /* Animated electric dash flow on active traced lines */
+    @keyframes powerFlow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .edge-flowing { animation: powerFlow 0.9s linear infinite; }
+
+    /* ==================== VIEW 3: 检查与修正 ==================== */
+    .m3-grid {
+      display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start;
+    }
+    .issue-item {
+      background: var(--bg-elevated);
+      border-radius: var(--r-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+      transition: opacity 200ms ease, transform 160ms ease;
+    }
+    .issue-item.resolved { opacity: 0.55; }
+    .issue-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .issue-sev { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; }
+    .issue-item h4 { font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 6px; }
+    .issue-item p { font-size: 13.5px; color: var(--ink-secondary); margin-bottom: 14px; }
+    .issue-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .patch-item {
+      padding: 12px 14px; border-radius: 12px; background: var(--bg);
+      margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .patch-item strong { font-size: 13px; display: block; }
+    .patch-item span { font-size: 12px; color: var(--ink-secondary); display: block; margin-top: 2px; }
+    .patch-item code { font-size: 11px; color: var(--ink-tertiary); font-family: "SF Mono", Consolas, monospace; }
+
+    .reparse-result {
+      padding: 13px 16px; border-radius: 12px;
+      background: var(--green-soft); color: var(--green);
+      font-size: 13.5px; font-weight: 500;
+      margin-bottom: 14px; display: none;
     }
 
-    @media (max-width: 1220px) {
-      .split-m1, .topo-grid, .m4-grid { grid-template-columns: 1fr; }
-      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    details.adv-editor {
+      margin-top: 16px; background: var(--bg-elevated); border-radius: var(--r-md);
+      padding: 14px 18px; box-shadow: var(--shadow-sm);
+    }
+    details.adv-editor summary {
+      font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    .field { margin-top: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--ink-secondary); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 11px; border-radius: 10px;
+      border: 1px solid var(--hairline-strong); background: #fff; font-size: 13px; color: var(--ink);
+    }
+
+    /* ==================== Fullscreen CAD Lightbox Modal (§12 Dim to focus) ==================== */
+    .scrim {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+    .scrim.open { opacity: 1; pointer-events: auto; }
+    .lightbox {
+      width: min(92vw, 1360px); max-height: 90vh;
+      background: #14161c; color: #f5f5f7;
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column;
+      transform: scale(0.95);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scrim.open .lightbox { transform: scale(1); }
+    .lightbox-head {
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .lightbox-stage {
+      position: relative; overflow: auto; flex: 1; display: grid; place-items: center; padding: 16px;
+    }
+    .lightbox-img-wrap { position: relative; display: inline-block; max-width: 100%; }
+    .lightbox-img-wrap img { max-width: 100%; max-height: 76vh; display: block; border-radius: 8px; }
+
+    /* Floating Dynamic Island-style Toast */
+    .toast {
+      position: fixed; top: 76px; left: 50%;
+      transform: translateX(-50%) translateY(-14px) scale(0.96);
+      opacity: 0; pointer-events: none; z-index: 100;
+      padding: 10px 18px; border-radius: var(--r-pill);
+      background: rgba(29, 29, 31, 0.90);
+      backdrop-filter: blur(18px);
+      color: #f5f5f7; font-size: 13px; font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      transition: opacity 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+    /* ==================== Accessibility (§14 Reduced Motion / Transparency / Contrast) ==================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 120ms !important; }
+      .edge-flowing { animation: none !important; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .topbar, .canvas-guide, .zoom-dock, .action-dock, .inspector, .custom-popover {
+        background: #ffffff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (prefers-contrast: more) {
+      :root { --hairline: rgba(0,0,0,0.28); --ink-secondary: #1d1d1f; }
+    }
+    @media (max-width: 1120px) {
+      .proj-cards, .m1-workspace, .m3-grid { grid-template-columns: 1fr; }
+      .inspector { width: calc(100vw - 32px); right: 16px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="brand-mark">PT</div>
-      <div>
-        <h1>PowerTopo AI · 配电系统图智能解析与拓扑追踪</h1>
-        <span>CAD 多风格拆分 · 跨页与表格拓扑拼接 · 停电/去冗余仿真 · 双层补丁人机闭环</span>
+  <div class="topbar-fade"></div>
+  <div class="topbar-wrap">
+    <nav class="topbar" aria-label="主导航">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <span class="brand-name">PowerTopo</span>
+      </div>
+
+      <div class="segmented" id="segmented-nav" role="tablist">
+        <div class="seg-thumb" id="seg-thumb"></div>
+        <button class="seg-btn active" data-view="canvas" role="tab" onclick="switchView('canvas', this)">看懂供电与试停电</button>
+        <button class="seg-btn" data-view="sheets" role="tab" onclick="switchView('sheets', this)">整理 CAD 图纸</button>
+        <button class="seg-btn" data-view="review" role="tab" onclick="switchView('review', this)">检查隐患与修正</button>
+      </div>
+
+      <button class="status-chip" id="top-issue-chip" onclick="switchViewByName('review')" title="查看待处理配电隐患">
+        <span class="status-dot warn" id="top-issue-dot"></span>
+        <span id="top-issue-text">检查中…</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== VIEW 1 (DEFAULT): 看懂供电与试停电 ==================== -->
+  <section id="view-canvas" class="view active">
+    <div class="canvas-grid-bg"></div>
+    <div class="canvas-viewport" id="canvas-viewport">
+      <div class="canvas-world" id="canvas-world">
+        <svg id="topo-svg" width="1280" height="1140" viewBox="0 0 1280 1140"></svg>
       </div>
     </div>
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('m1', this)">1. 多项目拆图与质检 (A/B/C)</button>
-      <button class="tab-btn" onclick="switchTab('m23', this)">2. 原图对照拓扑与故障模拟 (Project C)</button>
-      <button class="tab-btn" onclick="switchTab('m4', this)">3. 一致性自检与人工校对闭环</button>
+
+    <div class="canvas-guide" id="canvas-guide">
+      <h4 id="guide-title">Project C · 10kV 到机柜的完整供电图</h4>
+      <p id="guide-desc">点任意设备看它的电从哪来，按住画布可自由拖移和滚轮缩放。底部可以直接试着停掉一台变压器看看会发生什么。</p>
     </div>
-    <div class="header-metrics">
-      <span class="pill blue" id="hdr-nodes">节点 --</span>
-      <span class="pill green" id="hdr-patches">人工补丁 --</span>
-      <span class="pill red" id="hdr-issues">待处理缺陷 --</span>
+
+    <div class="zoom-dock" aria-label="画布缩放">
+      <button onclick="zoomBy(0.84)" title="缩小">−</button>
+      <button id="zoom-readout" onclick="resetCamera()" title="居中适应">100%</button>
+      <button onclick="zoomBy(1.18)" title="放大">+</button>
     </div>
-  </header>
 
-  <main>
-    <!-- ==================== TAB 1: MODULE 1 ==================== -->
-    <section id="view-m1" class="panel-view active">
-      <div class="proj-bar" id="m1-proj-bar"></div>
-      <div class="kpi-grid" id="m1-kpis"></div>
-      <div class="qa-list" id="m1-qa-list"></div>
+    <div class="action-dock" id="action-dock">
+      <button class="dock-btn" data-dock="trace" onclick="runDockTrace(this)">查电从哪来</button>
+      <div class="dock-sep"></div>
+      <button class="dock-btn" data-dock="tr1" onclick="runDockFault(this, ['C-S15::1TR-01A'], [], [], '停掉 1# 主变压器 (1TR-01A)')">试试停 1# 变压器</button>
+      <button class="dock-btn" data-dock="gen" onclick="runDockFault(this, ['C-S15::UTILITY-1A'], [], ['C-S19::1AH04A'], '市电 1A 断电，柴发 1AH04A 顶上')">试试市电断了开柴发</button>
+      <button class="dock-btn" data-dock="tie" onclick="runDockFault(this, ['C-S15::UTILITY-1A'], ['C-S19::1AH02A'], ['C-S19::1AH12A'], '市电 1A 断电，合上 10kV 母联支援')">试试合上母联支援</button>
+      <div class="dock-sep"></div>
+      <button class="dock-btn" id="btn-custom-pop" onclick="toggleCustomPopover()">自选开关试停…</button>
+      <button class="dock-btn" onclick="clearCanvasMode()">恢复正常</button>
+    </div>
 
-      <div class="split-m1">
-        <div class="card">
-          <div class="card-title">
-            <span id="m1-preview-title">整套 CAD 自动拆分总览图</span>
-            <button class="btn sm" onclick="showOverviewPng()">回到全图总览</button>
-          </div>
-          <div class="preview-stage" id="m1-preview-stage">
-            <img id="m1-preview-img" src="" alt="CAD Preview" />
-          </div>
-          <p style="font-size:12px;color:var(--muted);margin-top:8px;">
-            提示：点击右侧任意带「预览」标签的子图可查看高清单张切片（严格按图框裁切、零相邻串图）；蓝色为配电系统图，虚线橙为无图框空间聚类挽救图。
-          </p>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>子图清单、分类筛选与人工放行</span>
-            <div style="display:flex;gap:6px;">
-              <select id="m1-filter" onchange="renderManifestTable()" style="padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;">
-                <option value="all">显示全部子图</option>
-                <option value="sld">仅看配电系统图/电缆表</option>
-                <option value="review">仅看需人工复核项</option>
-                <option value="filtered">仅看已过滤无关图</option>
-              </select>
-            </div>
-          </div>
-          <div class="sheet-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:48px;">#</th>
-                  <th style="width:126px;">图号</th>
-                  <th>图名与识别方式</th>
-                  <th style="width:94px;">类别</th>
-                  <th style="width:82px;">纳入解析</th>
-                  <th style="width:110px;">操作</th>
-                </tr>
-              </thead>
-              <tbody id="m1-sheet-tbody"></tbody>
-            </table>
-          </div>
-        </div>
+    <div class="custom-popover" id="custom-popover">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:14.5px;">自己挑一台设备或开关来模拟</strong>
+        <button class="close-round" onclick="toggleCustomPopover(false)">×</button>
       </div>
-    </section>
-
-    <!-- ==================== TAB 2: MODULE 2 & 3 ==================== -->
-    <section id="view-m23" class="panel-view">
-      <div class="scenario-bar">
-        <strong style="font-size:12.5px;color:var(--slate);">快捷验收场景：</strong>
-        <button class="btn sm primary" onclick="runPresetTrace('C-S11::LOAD-IT-ROW1')">溯源：机房2-1 双路IT机柜#1</button>
-        <button class="btn sm danger" onclick="runPresetFault(['C-S15::1TR-01A'], [], [], '1TR-01A 2500kVA 变压器故障停电')">仿真：1TR-01A 变压器停电（停电 vs 去冗余）</button>
-        <button class="btn sm amber" onclick="runPresetFault(['C-S15::UTILITY-1A'], [], ['C-S19::1AH04A'], '市电1A失电 + 1AH04A柴发投入')">仿真：市电1A失电 + 柴发投入（后备维持）</button>
-        <button class="btn sm amber" onclick="runPresetFault(['C-S15::UTILITY-1A'], ['C-S19::1AH02A'], ['C-S19::1AH12A'], '市电1A失电 + 10kV母联1AH12A闭合跨页支援')">仿真：市电1A失电 + 10kV母联跨页支援</button>
-        <button class="btn sm" onclick="clearSimulation()">恢复正常态</button>
+      <div class="field">
+        <label>1. 假设哪台设备故障，或者拉开哪个开关？</label>
+        <select id="sim-fail-select"></select>
       </div>
-
-      <div class="topo-grid">
-        <div class="card">
-          <div class="card-title">
-            <span>Project C 五张关联系统图拼接拓扑（点击节点溯源并联动原图高亮）</span>
-            <span id="topo-mode-badge" class="badge ok">当前模式：正常态拓扑</span>
-          </div>
-          <div class="svg-wrap" id="svg-wrap">
-            <svg id="topo-svg" width="1020" height="960" viewBox="0 0 1020 960"></svg>
-          </div>
-          <div class="legend-row">
-            <span><i class="legend-dot" style="background:#1d4ed8;"></i>溯源高亮路径</span>
-            <span><i class="legend-dot" style="background:#059669;"></i>正常双路/单路带电</span>
-            <span><i class="legend-dot" style="background:#d97706;"></i>失去冗余（双路降单路/仅后备）</span>
-            <span><i class="legend-dot" style="background:#dc2626;"></i>完全停电</span>
-            <span><i class="legend-dot" style="background:#0d9488;"></i>表格回路提取边（虚线）</span>
-            <span><i class="legend-dot" style="background:#f59e0b;"></i>待确认跨图歧义边（粗橙虚线）</span>
-          </div>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <!-- Original CAD side-by-side viewer -->
-          <div class="card">
-            <div class="card-title">
-              <span>原图溯源对照视窗</span>
-              <span id="cad-prov-tag" class="badge sld">点击左侧任意节点定位</span>
-            </div>
-            <div class="sheet-pills" id="core-sheet-pills"></div>
-            <div class="cad-viewer" id="cad-viewer">
-              <img id="cad-sheet-img" src="" alt="Core CAD Sheet" />
-              <div class="cad-highlight-box" id="cad-hl-box">
-                <div class="cad-highlight-label" id="cad-hl-label"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Trace / Simulation Report & Custom Controls -->
-          <div class="card">
-            <div class="card-title">
-              <span id="analysis-title">上游溯源 / 故障影响分析结果</span>
-            </div>
-            <div class="result-box" id="analysis-result">
-              <p style="color:var(--muted);">点击左侧拓扑中的任意设备（如 <strong>机房2-1 IT机柜群 #1</strong>），即可查看它的完整上游供电路径，或点击上方仿真按钮模拟检修停电。</p>
-            </div>
-            <div class="sim-controls">
-              <div>
-                <label style="font-size:11.5px;color:var(--slate);font-weight:600;display:block;margin-bottom:4px;">自定义：选择故障设备 / 断开开关</label>
-                <select id="sim-fail-select"></select>
-              </div>
-              <div>
-                <label style="font-size:11.5px;color:var(--slate);font-weight:600;display:block;margin-bottom:4px;">可选：手动闭合常开(NO)联络/柴发开关</label>
-                <select id="sim-close-select"></select>
-              </div>
-            </div>
-            <div style="margin-top:8px;display:flex;gap:8px;">
-              <button class="btn primary sm" onclick="runCustomSimulation()">运行自定义故障仿真</button>
-              <button class="btn sm" onclick="clearSimulation()">清空仿真</button>
-            </div>
-          </div>
-        </div>
+      <div class="field">
+        <label>2. 需要顺手合上哪个常开（NO）的备用/母联开关吗？</label>
+        <select id="sim-close-select"></select>
       </div>
-    </section>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn sm" onclick="toggleCustomPopover(false)">取消</button>
+        <button class="btn sm primary" onclick="runCustomSim()">开始模拟</button>
+      </div>
+    </div>
 
-    <!-- ==================== TAB 3: MODULE 4 ==================== -->
-    <section id="view-m4" class="panel-view">
-      <div class="scenario-bar" style="justify-content:space-between;">
+    <!-- Right Translucent Inspector (Spring animated from right) -->
+    <aside class="inspector" id="inspector" aria-label="设备与影响详情">
+      <div class="insp-head">
         <div>
-          <strong style="font-size:13.5px;">双层架构增量验证：</strong>
-          <span style="font-size:12.5px;color:var(--slate);">原始解析结果存放在 <code>project-c_raw.json</code>，人工确认与修正按稳定业务锚点存放在 <code>project-c_patches.json</code>。</span>
+          <h3 id="insp-title">详情</h3>
+          <div class="sub" id="insp-sub">点击画布中任意设备查看</div>
+        </div>
+        <button class="close-round" onclick="closeInspector()" title="收起面板">×</button>
+      </div>
+      <div class="insp-body" id="insp-body"></div>
+    </aside>
+  </section>
+
+  <!-- ==================== VIEW 2: 整理 CAD 图纸 ==================== -->
+  <section id="view-sheets" class="view">
+    <div class="container">
+      <div class="page-head">
+        <h2>先帮您把杂乱的 CAD 文件拆干净</h2>
+        <p>设计院交来的图纸往往几十张挤在一起，还混着目录、大样图、重复打印框甚至没画图框的散图。您可以切换下面三套真实工程图纸，看看系统如何自动拆分、过滤并提醒可疑异常。</p>
+      </div>
+
+      <div class="proj-cards" id="m1-proj-cards"></div>
+      <div class="qa-strip" id="m1-qa-strip"></div>
+
+      <div class="m1-workspace">
+        <div class="surface">
+          <div class="surface-head">
+            <h3 id="m1-stage-title">整套图纸自动拆分总览</h3>
+            <div style="display:flex;gap:8px;">
+              <button class="btn sm" onclick="showOverview()">看全图总览</button>
+              <button class="btn sm soft-blue" onclick="openCurrentM1Lightbox()">放大细看</button>
+            </div>
+          </div>
+          <div class="cad-stage" onclick="openCurrentM1Lightbox()">
+            <img id="m1-stage-img" src="" alt="CAD 预览图" />
+          </div>
+          <div class="stage-caption">
+            <span id="m1-stage-hint">蓝框是筛出来的配电系统图，虚线橙框是没有图框、靠图形聚类捞回来的图。</span>
+            <span>点击画面可放大</span>
+          </div>
+        </div>
+
+        <div class="surface">
+          <div class="surface-head">
+            <h3>拆出来的子图清单</h3>
+            <div class="filter-pills" id="m1-filter-pills">
+              <button class="fpill active" onclick="setM1Filter('all', this)">全部</button>
+              <button class="fpill" onclick="setM1Filter('sld', this)">配电图</button>
+              <button class="fpill" onclick="setM1Filter('review', this)">待复核</button>
+              <button class="fpill" onclick="setM1Filter('filtered', this)">已过滤</button>
+            </div>
+          </div>
+          <div class="sheet-list" id="m1-sheet-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: 检查隐患与修正 ==================== -->
+  <section id="view-review" class="view">
+    <div class="container">
+      <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <h2>帮您先查了一遍隐患，改完重跑也不会丢</h2>
+          <p>自动解析难免遇到原图笔误或设计改线。您可以在下面逐条核对并修正；因为人工修改独立保存在补丁层，哪怕以后底层重新解析 CAD，您的每一条确认都会稳稳保留。</p>
         </div>
         <div style="display:flex;gap:8px;">
-          <button class="btn success" onclick="triggerReparse()">模拟重新解析底层 CAD（验证人工修正保留）</button>
-          <button class="btn danger" onclick="resetAllPatches()">重置补丁（恢复初始缺陷态）</button>
+          <button class="btn primary" onclick="triggerReparse()">重新解析底层图纸（验证修改还在）</button>
+          <button class="btn" onclick="resetPatches()">恢复初始状态</button>
         </div>
       </div>
 
-      <div id="reparse-banner" class="qa-item info" style="display:none;margin-bottom:14px;"></div>
+      <div class="reparse-result" id="reparse-banner"></div>
 
-      <div class="m4-grid">
-        <!-- Col 1: Consistency Issues -->
-        <div class="card">
-          <div class="card-title">
-            <span>自动一致性校验问题清单（5 类规则）</span>
-            <span id="m4-issue-badge" class="badge crit">--</span>
-          </div>
-          <div id="m4-issues-list"></div>
+      <div class="m3-grid">
+        <div>
+          <h3 style="font-size:15px;font-weight:600;color:var(--ink-secondary);margin-bottom:12px;" id="issues-heading">发现的待处理问题</h3>
+          <div id="issues-container"></div>
         </div>
 
-        <!-- Col 2: Manual Edit & Patch Form -->
-        <div class="card">
-          <div class="card-title"><span>人工修正工作台（实时写入补丁层）</span></div>
+        <div>
+          <div class="surface">
+            <div class="surface-head">
+              <h3>您做过的修改（永久生效）</h3>
+              <span class="tag-soft green" id="patch-count-tag">0 条</span>
+            </div>
+            <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:12px;">
+              每一笔修改都锚定在具体设备的稳定编号上，不依赖易变的数组序号；做错了随时可以点「撤销」。
+            </p>
+            <div id="patch-list"></div>
+          </div>
 
-          <div style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;">
-            <h4 style="font-size:13px;margin-bottom:8px;color:var(--blue);">1. 修改设备属性 / 切换开关常态</h4>
-            <div class="form-group">
-              <label>选择目标节点</label>
-              <select id="edit-node-select" onchange="populateNodeEditor()"></select>
-            </div>
-            <div class="form-group">
-              <label>设备名称</label>
-              <input id="edit-node-name" type="text" />
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div class="form-group">
-                <label>开关常态</label>
-                <select id="edit-node-sw">
-                  <option value="NA">NA（非开关）</option>
-                  <option value="NC">NC（常闭通电）</option>
-                  <option value="NO">NO（常开隔离）</option>
-                </select>
+          <details class="adv-editor">
+            <summary>
+              <span>手动微调任意设备、开关常态或连线</span>
+              <span style="font-size:12px;color:var(--accent);font-weight:500;">展开</span>
+            </summary>
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--hairline);">
+              <div class="field">
+                <label>选一台要修改的设备或开关</label>
+                <select id="edit-node-select" onchange="fillNodeForm()"></select>
               </div>
-              <div class="form-group">
-                <label>额定参数</label>
-                <input id="edit-node-rated" type="text" />
+              <div class="field">
+                <label>名称</label>
+                <input id="edit-node-name" type="text" />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="field">
+                  <label>正常运行时开关状态</label>
+                  <select id="edit-node-sw">
+                    <option value="NA">非开关设备</option>
+                    <option value="NC">常闭（正常通电）</option>
+                    <option value="NO">常开（正常断开）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>容量 / 规格</label>
+                  <input id="edit-node-rated" type="text" />
+                </div>
+              </div>
+              <div class="field">
+                <label>写一句备忘（为什么这么改）</label>
+                <input id="edit-node-note" type="text" placeholder="例如：对照原图确认母联平时是断开的" />
+              </div>
+              <button class="btn sm primary" style="margin-top:10px;" onclick="submitNodePatch()">保存这项修改</button>
+
+              <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--hairline);">
+                <strong style="font-size:13px;">或者手动补一条连线</strong>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div class="field"><label>从上游</label><select id="edge-from"></select></div>
+                  <div class="field"><label>连到下游</label><select id="edge-to"></select></div>
+                </div>
+                <div class="field"><label>连线说明</label><input id="edge-note" type="text" placeholder="例如：按修订单补齐 B 路馈线" /></div>
+                <button class="btn sm soft-blue" style="margin-top:10px;" onclick="submitEdgePatch()">补上这条连线</button>
               </div>
             </div>
-            <div class="form-group">
-              <label>修正备注</label>
-              <input id="edit-node-note" type="text" placeholder="例如：现场核对图纸后确认状态" />
-            </div>
-            <button class="btn primary sm" onclick="submitNodeUpdate()">提交节点修正补丁</button>
-          </div>
-
-          <div>
-            <h4 style="font-size:13px;margin-bottom:8px;color:var(--blue);">2. 手动新增连接边（修复断链/改接）</h4>
-            <div class="form-group">
-              <label>上游起点（From）</label>
-              <select id="edge-from-select"></select>
-            </div>
-            <div class="form-group">
-              <label>下游终点（To）</label>
-              <select id="edge-to-select"></select>
-            </div>
-            <div class="form-group">
-              <label>备注说明</label>
-              <input id="edge-note" type="text" placeholder="例如：按修订云线改接至 B 段输出母线" />
-            </div>
-            <button class="btn primary sm" onclick="submitAddEdge()">新增连接边</button>
-          </div>
-        </div>
-
-        <!-- Col 3: Persistent Patch Audit Log -->
-        <div class="card">
-          <div class="card-title">
-            <span>持久化人工补丁层（human_patches.json）</span>
-            <span id="m4-patch-count" class="badge ok">0 条</span>
-          </div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-            所有修正均绑定稳定业务锚点（如 <code>C-S19::1AH12A</code>）。点击上方「模拟重新解析底层 CAD」后，补丁将自动重放生效。
-          </p>
-          <div id="m4-patch-log"></div>
+          </details>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
+
+  <!-- ==================== Lightbox Modal (§12 Dim to focus) ==================== -->
+  <div class="scrim" id="lightbox-scrim" onclick="if(event.target===this) closeLightbox()">
+    <div class="lightbox">
+      <div class="lightbox-head">
+        <strong id="lightbox-title" style="font-size:14.5px;">原始 CAD 图纸对照</strong>
+        <button class="close-round" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="closeLightbox()">×</button>
+      </div>
+      <div class="lightbox-stage">
+        <div class="lightbox-img-wrap">
+          <img id="lightbox-img" src="" alt="Full CAD Sheet" />
+          <div class="cad-loupe-box" id="lightbox-loupe"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
+    // =========================================================================
+    // Real Apple Fluid Spring Engine (WWDC 2018: damping + response + velocity handoff)
+    // =========================================================================
+    const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    class SpringValue {
+      constructor(initial, { damping = 1.0, response = 0.36 } = {}) {
+        this.value = initial;
+        this.target = initial;
+        this.velocity = 0;
+        this.damping = damping;
+        this.response = response;
+      }
+      setTarget(t, velocity = null, opts = null) {
+        this.target = t;
+        if (velocity !== null) this.velocity = velocity;
+        if (opts) {
+          if (opts.damping !== undefined) this.damping = opts.damping;
+          if (opts.response !== undefined) this.response = opts.response;
+        }
+        if (REDUCED_MOTION) {
+          this.value = t;
+          this.velocity = 0;
+        }
+      }
+      snap(v) {
+        this.value = v;
+        this.target = v;
+        this.velocity = 0;
+      }
+      step(dt) {
+        if (REDUCED_MOTION) {
+          this.value = this.target;
+          this.velocity = 0;
+          return false;
+        }
+        const omega = (2 * Math.PI) / Math.max(0.08, this.response);
+        const stiffness = omega * omega;
+        const dampingCoeff = 2 * this.damping * omega;
+        const dx = this.value - this.target;
+        const accel = -stiffness * dx - dampingCoeff * this.velocity;
+        this.velocity += accel * dt;
+        this.value += this.velocity * dt;
+        const settled = Math.abs(this.value - this.target) < 0.08 && Math.abs(this.velocity) < 0.4;
+        if (settled) {
+          this.value = this.target;
+          this.velocity = 0;
+          return false;
+        }
+        return true;
+      }
+    }
+
+    // Apple §6 Momentum Projection & §9 Rubber-banding
+    function projectMomentum(velocityPxPerSec, decelerationRate = 0.993) {
+      return (velocityPxPerSec / 1000) * decelerationRate / (1 - decelerationRate);
+    }
+    function rubberband(overshoot, dim, c = 0.55) {
+      return (overshoot * dim * c) / (dim + c * Math.abs(overshoot));
+    }
+
+    // Global animation loop for all springs (Segmented Thumb, Canvas Camera, Inspector Sheet)
+    const springs = {
+      segX: new SpringValue(3, { damping: 1.0, response: 0.32 }),
+      segW: new SpringValue(140, { damping: 1.0, response: 0.32 }),
+      camX: new SpringValue(120, { damping: 1.0, response: 0.38 }),
+      camY: new SpringValue(64, { damping: 1.0, response: 0.38 }),
+      camS: new SpringValue(0.82, { damping: 1.0, response: 0.32 }),
+      inspX: new SpringValue(460, { damping: 1.0, response: 0.36 }),
+    };
+
+    let rafRunning = false;
+    let lastTs = 0;
+    function wakeSprings() {
+      if (rafRunning) return;
+      rafRunning = true;
+      lastTs = performance.now();
+      requestAnimationFrame(tickSprings);
+    }
+
+    function tickSprings(now) {
+      const dt = Math.min(0.032, Math.max(0.004, (now - lastTs) / 1000));
+      lastTs = now;
+      let anyActive = false;
+      for (const k of Object.keys(springs)) {
+        if (springs[k].step(dt)) anyActive = true;
+      }
+      applySpringDOM();
+      if (anyActive) {
+        requestAnimationFrame(tickSprings);
+      } else {
+        rafRunning = false;
+      }
+    }
+
+    function applySpringDOM() {
+      const thumb = document.getElementById("seg-thumb");
+      if (thumb) {
+        thumb.style.transform = `translate3d(${springs.segX.value - 3}px, 0, 0)`;
+        thumb.style.width = `${springs.segW.value}px`;
+      }
+      const world = document.getElementById("canvas-world");
+      if (world) {
+        world.style.transform = `translate3d(${springs.camX.value}px, ${springs.camY.value}px, 0) scale(${springs.camS.value})`;
+      }
+      const readout = document.getElementById("zoom-readout");
+      if (readout) readout.textContent = `${Math.round(springs.camS.value * 100)}%`;
+
+      const insp = document.getElementById("inspector");
+      if (insp) {
+        const op = Math.max(0, Math.min(1, 1 - springs.inspX.value / 340));
+        insp.style.transform = `translate3d(${springs.inspX.value}px, 0, 0)`;
+        insp.style.opacity = op.toFixed(3);
+      }
+    }
+
+    // =========================================================================
+    // App State
+    // =========================================================================
     const STATE = {
+      view: "canvas",
       projects: [],
-      currentProjId: "project-c",
-      manifest: null,
-      topoBundle: null,
-      activeCoreSheetId: "project-c-S15",
-      highlightNodes: new Set(),
-      highlightEdges: new Set(),
-      simOutageIds: new Set(),
-      simDegradedIds: new Set(),
-      selectedNodeId: null,
+      m1ProjId: "project-c",
+      m1Filter: "all",
+      m1Manifest: null,
+      m1CurrentImg: "",
+      m1CurrentTitle: "",
+      bundle: null,
+      hlNodes: new Set(),
+      hlEdges: new Set(),
+      outageIds: new Set(),
+      degradedIds: new Set(),
+      selectedNode: null,
+      inspOpen: false,
+      activeDock: null,
     };
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
-    }
-
-    function switchTab(tab, btn) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.querySelectorAll(".panel-view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + tab).classList.add("active");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.remove("show"), 3400);
     }
 
     async function api(url, opts = {}) {
       const res = await fetch(url, opts);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Request failed");
+      if (!res.ok) throw new Error(data.error || "请求失败");
       return data;
     }
 
-    // ===================== MODULE 1 =====================
-    async function loadProjects() {
-      const data = await api("/api/projects");
-      STATE.projects = data.projects;
-      const bar = document.getElementById("m1-proj-bar");
-      bar.innerHTML = "";
-      STATE.projects.forEach(p => {
-        const div = document.createElement("button");
-        div.className = "proj-chip" + (p.project_id === STATE.currentProjId ? " active" : "");
-        div.onclick = () => selectProject(p.project_id);
-        div.innerHTML = `
-          <h3>${p.project_label} ${p.has_deep_topology ? '<span class="badge ok">已含全链路拓扑</span>' : ''}</h3>
-          <p>实拆 <strong>${p.stats.total_sheets}</strong> 张 | 配电系统图 <strong>${p.stats.power_sld_count}</strong> 张 | 去重框 ${p.stats.deduped_frames} | 无框挽救 ${p.stats.rescued_frameless_sheets}</p>
-        `;
-        bar.appendChild(div);
-      });
-    }
-
-    async function selectProject(pid) {
-      STATE.currentProjId = pid;
-      await loadProjects();
-      STATE.manifest = await api(`/api/projects/${pid}/manifest`);
-      renderManifest();
-    }
-
-    function renderManifest() {
-      const m = STATE.manifest;
-      if (!m) return;
-      const s = m.stats;
-      document.getElementById("m1-kpis").innerHTML = `
-        <div class="kpi-box"><div class="k-label">CAD 图元总量</div><div class="k-val">${s.total_entities.toLocaleString()}</div></div>
-        <div class="kpi-box"><div class="k-label">实拆独立子图</div><div class="k-val" style="color:var(--blue)">${s.total_sheets}</div></div>
-        <div class="kpi-box"><div class="k-label">筛选配电系统图</div><div class="k-val" style="color:var(--green)">${s.power_sld_count}</div></div>
-        <div class="kpi-box"><div class="k-label">自动去重重叠框</div><div class="k-val">${s.deduped_frames}</div></div>
-        <div class="kpi-box"><div class="k-label">无框聚类挽救图</div><div class="k-val" style="color:var(--amber)">${s.rescued_frameless_sheets}</div></div>
-        <div class="kpi-box"><div class="k-label">过滤目录/说明/大样</div><div class="k-val" style="color:var(--slate)">${s.filtered_out_count}</div></div>
-      `;
-
-      const qaEl = document.getElementById("m1-qa-list");
-      qaEl.innerHTML = m.project_qa.map(q => `
-        <div class="qa-item ${q.severity}">
-          <strong>[${q.severity === "warning" ? "质检提醒" : "去重日志"}]</strong>
-          <span>${q.message}</span>
-        </div>
-      `).join("");
-
-      showOverviewPng();
-      renderManifestTable();
-    }
-
-    function showOverviewPng() {
-      if (!STATE.manifest) return;
-      document.getElementById("m1-preview-title").textContent = `${STATE.manifest.project_label} — 自动拆分总览图`;
-      document.getElementById("m1-preview-img").src = "/" + STATE.manifest.overview_png;
-    }
-
-    function previewSingleSheet(sheet) {
-      if (!sheet.preview_png) {
-        showToast("当前 Demo 为节省体积仅预渲染关键典型子图，已展示整套总览图。");
-        showOverviewPng();
-        return;
-      }
-      document.getElementById("m1-preview-title").textContent = `#${String(sheet.index).padStart(2,'0')} ${sheet.doc_no} · ${sheet.title}`;
-      document.getElementById("m1-preview-img").src = "/" + sheet.preview_png;
-    }
-
-    function renderManifestTable() {
-      const m = STATE.manifest;
-      if (!m) return;
-      const mode = document.getElementById("m1-filter").value;
-      const tbody = document.getElementById("m1-sheet-tbody");
-      const rows = m.sheets.filter(sh => {
-        if (mode === "sld") return sh.selected_for_topology;
-        if (mode === "review") return sh.human_review_status === "needs_review" || sh.qa_flags.length > 0;
-        if (mode === "filtered") return !sh.selected_for_topology;
-        return true;
-      });
-      tbody.innerHTML = rows.map(sh => {
-        const isWarn = sh.detection_method === "orphan_cluster" || sh.human_review_status === "needs_review";
-        return `
-          <tr>
-            <td><strong>#${String(sh.index).padStart(2,'0')}</strong></td>
-            <td style="font-family:Consolas,monospace;font-size:11.5px;">${sh.doc_no}</td>
-            <td>
-              <div style="font-weight:600;">${sh.title}</div>
-              <div style="font-size:11px;color:var(--muted);">
-                ${sh.detection_method === "orphan_cluster" ? '<span class="badge warn">无框空间聚类</span> ' : ''}
-                ${sh.qa_flags.includes("duplicate_title") ? '<span class="badge warn">重名消歧</span> ' : ''}
-                ${sh.human_review_status === "human_approved" ? '<span class="badge ok">人工已放行</span> ' : ''}
-                文本 ${sh.text_count} 条
-              </div>
-            </td>
-            <td><span class="badge ${sh.selected_for_topology ? 'sld' : 'filter'}">${sh.category_label}</span></td>
-            <td>
-              <input type="checkbox" ${sh.selected_for_topology ? "checked" : ""}
-                onchange="toggleSheetSelect('${sh.sheet_id}', this.checked)" />
-            </td>
-            <td>
-              <div style="display:flex;gap:4px;">
-                ${sh.preview_png ? `<button class="btn sm" onclick='previewSingleSheet(${JSON.stringify(sh).replace(/'/g, "&apos;")})'>预览</button>` : ''}
-                ${isWarn && sh.human_review_status !== "human_approved" ? `<button class="btn sm success" onclick="approveSheet('${sh.sheet_id}')">放行</button>` : ''}
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function toggleSheetSelect(sheetId, checked) {
-      await api(`/api/projects/${STATE.currentProjId}/sheets/${sheetId}/review`, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ selected_for_topology: checked, human_review_status: "human_approved" }),
-      });
-      STATE.manifest = await api(`/api/projects/${STATE.currentProjId}/manifest`);
-      renderManifest();
-      showToast(`已更新子图 ${sheetId} 解析状态并持久化。`);
-    }
-
-    async function approveSheet(sheetId) {
-      await api(`/api/projects/${STATE.currentProjId}/sheets/${sheetId}/review`, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ human_review_status: "human_approved" }),
-      });
-      STATE.manifest = await api(`/api/projects/${STATE.currentProjId}/manifest`);
-      renderManifest();
-      showToast(`已确认放行子图 ${sheetId}。`);
-    }
-
-    // ===================== MODULE 2, 3, 4 =====================
-    async function loadTopology() {
-      STATE.topoBundle = await api("/api/topology/project-c");
-      refreshHeaderBadges();
-      renderCoreSheetPills();
-      renderTopologySVG();
-      populateSimDropdowns();
-      renderModule4();
-    }
-
-    function refreshHeaderBadges() {
-      const b = STATE.topoBundle;
-      document.getElementById("hdr-nodes").textContent = `节点 ${b.topology.nodes.length} · 边 ${b.topology.edges.length}`;
-      const pc = b.topology.patch_summary.applied_count;
-      document.getElementById("hdr-patches").textContent = `人工补丁 ${pc} 条`;
-      const ic = b.consistency.total_issues;
-      const issueEl = document.getElementById("hdr-issues");
-      issueEl.textContent = ic === 0 ? "缺陷 0 项 (全部闭环)" : `待处理缺陷 ${ic} 项`;
-      issueEl.className = "pill " + (ic === 0 ? "green" : "red");
-    }
-
-    function renderCoreSheetPills() {
-      const sheets = STATE.topoBundle.topology.core_sheets || [];
-      const el = document.getElementById("core-sheet-pills");
-      el.innerHTML = sheets.map(sh => `
-        <button class="sheet-pill ${sh.sheet_id === STATE.activeCoreSheetId ? 'active' : ''}"
-          onclick="setCoreSheet('${sh.sheet_id}')">${sh.sheet_id.replace('project-c-','')} ${sh.title.slice(0,11)}</button>
-      `).join("");
-      const active = sheets.find(s => s.sheet_id === STATE.activeCoreSheetId) || sheets[0];
-      if (active) {
-        document.getElementById("cad-sheet-img").src = "/" + active.preview_png;
-      }
-    }
-
-    function setCoreSheet(sheetId, hlBox = null, hlLabel = "") {
-      STATE.activeCoreSheetId = sheetId;
-      renderCoreSheetPills();
-      const box = document.getElementById("cad-hl-box");
-      if (hlBox && hlBox.length === 4) {
-        box.style.display = "block";
-        box.style.left = (hlBox[0] * 100) + "%";
-        box.style.top = (hlBox[1] * 100) + "%";
-        box.style.width = (hlBox[2] * 100) + "%";
-        box.style.height = (hlBox[3] * 100) + "%";
-        document.getElementById("cad-hl-label").textContent = hlLabel;
+    // =========================================================================
+    // Navigation with Interruptible Spring Segmented Control
+    // =========================================================================
+    function moveSegThumb(btn, instant = false) {
+      if (!btn) return;
+      const parent = document.getElementById("segmented-nav").getBoundingClientRect();
+      const r = btn.getBoundingClientRect();
+      const tx = r.left - parent.left;
+      const tw = r.width;
+      if (instant) {
+        springs.segX.snap(tx);
+        springs.segW.snap(tw);
+        applySpringDOM();
       } else {
-        box.style.display = "none";
+        springs.segX.setTarget(tx, null, { damping: 1.0, response: 0.30 });
+        springs.segW.setTarget(tw, null, { damping: 1.0, response: 0.30 });
+        wakeSprings();
       }
     }
 
-    const TIER_LABELS = [
-      "T0 外部电源/柴发",
-      "T1 10kV 进线断路器",
-      "T2 10kV 母线与母联",
-      "T3 10kV 馈线开关",
-      "T4 10/0.4kV 变压器",
-      "T5 0.4kV 母线与母联",
-      "T6 UPS 600kVA / 旁路",
-      "T7 UPS 输出母线",
-      "T8 列头柜 (表格提取)",
-      "T9 末端 IT / 动力负载",
+    function switchView(viewName, btn) {
+      STATE.view = viewName;
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      moveSegThumb(btn);
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + viewName).classList.add("active");
+      toggleCustomPopover(false);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (viewName === "canvas") resetCamera();
+    }
+
+    function switchViewByName(viewName) {
+      const btn = document.querySelector(`.seg-btn[data-view="${viewName}"]`);
+      if (btn) switchView(viewName, btn);
+    }
+
+    // =========================================================================
+    // Direct Manipulation Canvas Pan + Velocity Momentum + Rubber-banding (§2-§6, §9)
+    // =========================================================================
+    function initCanvasGestures() {
+      const vp = document.getElementById("canvas-viewport");
+      let dragging = false;
+      let startClientX = 0, startClientY = 0;
+      let startCamX = 0, startCamY = 0;
+      let history = [];
+
+      function clampBounds(x, y, s) {
+        const vw = vp.clientWidth, vh = vp.clientHeight;
+        const ww = 1280 * s, wh = 1140 * s;
+        const minX = Math.min(80, vw - ww - 140);
+        const maxX = Math.max(vw - 240, 260);
+        const minY = Math.min(90, vh - wh - 120);
+        const maxY = Math.max(vh - 200, 140);
+        return { minX, maxX, minY, maxY };
+      }
+
+      vp.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".topo-node")) return; // let node tap handle itself
+        dragging = true;
+        vp.classList.add("dragging");
+        vp.setPointerCapture(e.pointerId);
+        // §3 Interruptibility: start from live on-screen presentation value!
+        springs.camX.snap(springs.camX.value);
+        springs.camY.snap(springs.camY.value);
+        startClientX = e.clientX;
+        startClientY = e.clientY;
+        startCamX = springs.camX.value;
+        startCamY = springs.camY.value;
+        history = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+      });
+
+      vp.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const rawX = startCamX + (e.clientX - startClientX);
+        const rawY = startCamY + (e.clientY - startClientY);
+        const b = clampBounds(rawX, rawY, springs.camS.value);
+        // §9 Rubber-banding past soft edges
+        let fx = rawX, fy = rawY;
+        if (rawX < b.minX) fx = b.minX + rubberband(rawX - b.minX, 360);
+        else if (rawX > b.maxX) fx = b.maxX + rubberband(rawX - b.maxX, 360);
+        if (rawY < b.minY) fy = b.minY + rubberband(rawY - b.minY, 360);
+        else if (rawY > b.maxY) fy = b.maxY + rubberband(rawY - b.maxY, 360);
+
+        springs.camX.snap(fx);
+        springs.camY.snap(fy);
+        applySpringDOM();
+
+        const now = performance.now();
+        history.push({ x: e.clientX, y: e.clientY, t: now });
+        if (history.length > 6) history.shift();
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        vp.classList.remove("dragging");
+        // Estimate release velocity (px/s)
+        let vx = 0, vy = 0;
+        if (history.length >= 2) {
+          const first = history[0], last = history[history.length - 1];
+          const dt = (last.t - first.t) / 1000;
+          if (dt > 0.005 && dt < 0.25) {
+            vx = (last.x - first.x) / dt;
+            vy = (last.y - first.y) / dt;
+          }
+        }
+        // §6 Momentum projection + §5 Velocity handoff
+        const projX = springs.camX.value + projectMomentum(vx, 0.990);
+        const projY = springs.camY.value + projectMomentum(vy, 0.990);
+        const b = clampBounds(projX, projY, springs.camS.value);
+        const targetX = Math.max(b.minX, Math.min(b.maxX, projX));
+        const targetY = Math.max(b.minY, Math.min(b.maxY, projY));
+        const flicked = Math.hypot(vx, vy) > 450;
+        springs.camX.setTarget(targetX, vx * 0.45, { damping: flicked ? 0.88 : 1.0, response: 0.44 });
+        springs.camY.setTarget(targetY, vy * 0.45, { damping: flicked ? 0.88 : 1.0, response: 0.44 });
+        wakeSprings();
+      }
+      vp.addEventListener("pointerup", endDrag);
+      vp.addEventListener("pointercancel", endDrag);
+
+      // Smooth cursor-centered wheel zoom
+      vp.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        zoomAroundPoint(factor, e.clientX, e.clientY);
+      }, { passive: false });
+    }
+
+    function zoomAroundPoint(factor, cx, cy) {
+      const oldS = springs.camS.target;
+      const newS = Math.max(0.45, Math.min(1.85, oldS * factor));
+      const ratio = newS / oldS;
+      const nx = cx - (cx - springs.camX.target) * ratio;
+      const ny = cy - (cy - springs.camY.target) * ratio;
+      springs.camS.setTarget(newS, null, { damping: 1.0, response: 0.24 });
+      springs.camX.setTarget(nx, null, { damping: 1.0, response: 0.24 });
+      springs.camY.setTarget(ny, null, { damping: 1.0, response: 0.24 });
+      wakeSprings();
+    }
+
+    function zoomBy(factor) {
+      const vp = document.getElementById("canvas-viewport");
+      zoomAroundPoint(factor, vp.clientWidth / 2, vp.clientHeight / 2);
+    }
+
+    function resetCamera(instant = false) {
+      const vp = document.getElementById("canvas-viewport");
+      const vw = vp.clientWidth || window.innerWidth;
+      const vh = vp.clientHeight || window.innerHeight;
+      const usableW = STATE.inspOpen ? vw - 430 : vw;
+      const s = Math.min(0.95, Math.max(0.56, Math.min((usableW - 60) / 1280, (vh - 170) / 1140)));
+      const tx = Math.max(24, (usableW - 1280 * s) / 2);
+      const ty = 78;
+      if (instant) {
+        springs.camS.snap(s); springs.camX.snap(tx); springs.camY.snap(ty);
+        applySpringDOM();
+      } else {
+        springs.camS.setTarget(s, null, { damping: 1.0, response: 0.38 });
+        springs.camX.setTarget(tx, null, { damping: 1.0, response: 0.38 });
+        springs.camY.setTarget(ty, null, { damping: 1.0, response: 0.38 });
+        wakeSprings();
+      }
+    }
+
+    function openInspector() {
+      const wasOpen = STATE.inspOpen;
+      STATE.inspOpen = true;
+      document.getElementById("inspector").classList.add("visible");
+      springs.inspX.setTarget(0, null, { damping: 1.0, response: 0.36 });
+      if (!wasOpen) resetCamera();
+      wakeSprings();
+    }
+
+    function closeInspector() {
+      const wasOpen = STATE.inspOpen;
+      STATE.inspOpen = false;
+      document.getElementById("inspector").classList.remove("visible");
+      springs.inspX.setTarget(460, null, { damping: 1.0, response: 0.32 });
+      if (wasOpen) resetCamera();
+      wakeSprings();
+    }
+
+    function toggleCustomPopover(force = null) {
+      const pop = document.getElementById("custom-popover");
+      const open = force !== null ? force : !pop.classList.contains("open");
+      pop.classList.toggle("open", open);
+    }
+
+    function openLightbox(imgSrc, title, loupeBox = null) {
+      document.getElementById("lightbox-img").src = imgSrc;
+      document.getElementById("lightbox-title").textContent = title;
+      const lb = document.getElementById("lightbox-loupe");
+      if (loupeBox && loupeBox.length === 4) {
+        lb.style.display = "block";
+        lb.style.left = (loupeBox[0] * 100) + "%";
+        lb.style.top = (loupeBox[1] * 100) + "%";
+        lb.style.width = (loupeBox[2] * 100) + "%";
+        lb.style.height = (loupeBox[3] * 100) + "%";
+      } else {
+        lb.style.display = "none";
+      }
+      document.getElementById("lightbox-scrim").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox-scrim").classList.remove("open");
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeLightbox(); toggleCustomPopover(false); }
+    });
+
+    // =========================================================================
+    // SVG Clean Apple-Style Power Topology Renderer
+    // =========================================================================
+    const TIER_NAMES = [
+      "源头电源",
+      "10kV 进线",
+      "10kV 母线",
+      "10kV 馈出",
+      "主变压器",
+      "0.4kV 母线",
+      "UPS / 旁路",
+      "UPS 输出",
+      "列头柜 (表)",
+      "末端机柜",
     ];
 
-    function nodeXY(n) {
+    function nodePos(n) {
       const tier = n.layout ? n.layout.tier : 5;
       const lane = n.layout ? n.layout.lane : 4;
-      const x = 148 + lane * 92;
-      const y = 44 + tier * 92;
-      return { x, y };
+      return { x: 158 + lane * 112, y: 58 + tier * 108 };
+    }
+
+    function nodeGlyph(type, isNO) {
+      if (type === "utility_source") return `<path d="M-3 -6 L-7 1 L-1 1 L-3 7 L5 -1 L-1 -1 Z" fill="currentColor"/>`;
+      if (type === "generator") return `<circle cx="-1" cy="0" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="-1" y="3.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">G</text>`;
+      if (type === "transformer") return `<circle cx="-3" cy="-2" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="-3" cy="3" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+      if (type === "ups") return `<rect x="-7" y="-5" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M-4 0 Q-2 -3 0 0 T4 0" fill="none" stroke="currentColor" stroke-width="1.4"/>`;
+      if (type === "breaker" || type === "tie_breaker" || type === "isolator") {
+        return isNO
+          ? `<circle cx="-6" cy="3" r="2" fill="currentColor"/><circle cx="3" cy="3" r="2" fill="currentColor"/><line x1="-5" y1="2" x2="2" y2="-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`
+          : `<circle cx="-6" cy="1" r="2" fill="currentColor"/><circle cx="3" cy="1" r="2" fill="currentColor"/><line x1="-5" y1="1" x2="2" y2="1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`;
+      }
+      if (type === "busbar") return `<line x1="-7" y1="0" x2="5" y2="0" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>`;
+      return `<rect x="-6" y="-5" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="-3" y1="-1.5" x2="1" y2="-1.5" stroke="currentColor" stroke-width="1.4"/><line x1="-3" y1="2" x2="1" y2="2" stroke="currentColor" stroke-width="1.4"/>`;
     }
 
     function renderTopologySVG() {
       const svg = document.getElementById("topo-svg");
-      const topo = STATE.topoBundle.topology;
-      const energ = STATE.topoBundle.energization;
-      const nodesById = Object.fromEntries(topo.nodes.map(n => [n.anchor_id, n]));
+      const topo = STATE.bundle.topology;
+      const energ = STATE.bundle.energization;
+      const byId = Object.fromEntries(topo.nodes.map(n => [n.anchor_id, n]));
 
-      const parts = [];
-      // Arrow defs
-      parts.push(`<defs>
-        <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
-        <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
-        <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
-        <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+      const hasTrace = STATE.hlNodes.size > 0;
+      const hasSim = STATE.outageIds.size > 0 || STATE.degradedIds.size > 0;
+
+      const out = [];
+      out.push(`<defs>
+        <filter id="cardShadow" x="-10%" y="-15%" width="120%" height="145%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.07"/>
+        </filter>
+        <filter id="glowBlue" x="-15%" y="-20%" width="130%" height="150%">
+          <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0071e3" flood-opacity="0.28"/>
+        </filter>
       </defs>`);
 
-      // Tier guide bands
-      for (let t = 0; t < TIER_LABELS.length; t++) {
-        const y = 16 + t * 92;
-        parts.push(`<rect x="8" y="${y}" width="1004" height="84" rx="8" fill="${t % 2 === 0 ? '#f8fafc' : '#ffffff'}" stroke="#f1f5f9"/>`);
-        parts.push(`<text x="16" y="${y + 46}" font-size="11" font-weight="700" fill="#64748b">${TIER_LABELS[t]}</text>`);
+      // Subtle left tier labels (calm, no boxed zebra stripes!)
+      for (let t = 0; t < TIER_NAMES.length; t++) {
+        const y = 58 + t * 108;
+        out.push(`<text x="16" y="${y + 4}" font-size="11.5" font-weight="600" fill="#86868b" letter-spacing="0.02em">${TIER_NAMES[t]}</text>`);
+        out.push(`<line x1="94" y1="${y + 52}" x2="1240" y2="${y + 52}" stroke="rgba(0,0,0,0.04)" stroke-width="1"/>`);
       }
-
-      const hasTrace = STATE.highlightNodes.size > 0;
-      const hasSim = STATE.simOutageIds.size > 0 || STATE.simDegradedIds.size > 0;
 
       // Edges
       for (const e of topo.edges) {
         if (e.stitch_status === "human_rejected") continue;
-        const u = nodesById[e.from_anchor], v = nodesById[e.to_anchor];
+        const u = byId[e.from_anchor], v = byId[e.to_anchor];
         if (!u || !v) continue;
-        const p1 = nodeXY(u), p2 = nodeXY(v);
-        const isHL = STATE.highlightEdges.has(e.edge_id);
+        const p1 = nodePos(u), p2 = nodePos(v);
+        const isHL = STATE.hlEdges.has(e.edge_id);
         const isAmbig = e.stitch_status === "ambiguous_pending";
         const isTbl = e.edge_kind === "table_derived";
-        const isCross = e.edge_kind === "cross_sheet";
 
-        let stroke = "#94a3b8", sw = 1.8, dash = "", marker = "url(#arr-gray)", opacity = 0.85;
-        if (isTbl) { stroke = "#0d9488"; dash = "4,3"; marker = "url(#arr-teal)"; }
-        if (isCross) { stroke = "#3b82f6"; dash = "7,4"; marker = "url(#arr-blue)"; }
-        if (isAmbig) { stroke = "#f59e0b"; sw = 3.0; dash = "6,4"; marker = "url(#arr-amber)"; }
-        if (isHL) { stroke = "#1d4ed8"; sw = 3.6; dash = ""; marker = "url(#arr-blue)"; opacity = 1.0; }
-        else if (hasTrace) { opacity = 0.2; }
+        let stroke = "rgba(29, 29, 31, 0.22)", sw = 1.8, dash = "", cls = "", op = 1.0;
+        if (isTbl) { stroke = "rgba(0, 130, 153, 0.45)"; dash = "4,4"; }
+        if (isAmbig) { stroke = "#ff9500"; sw = 2.6; dash = "6,5"; }
+        if (hasSim && (STATE.outageIds.has(e.to_anchor) || STATE.outageIds.has(e.from_anchor))) {
+          stroke = "rgba(255, 59, 48, 0.32)"; dash = "3,4";
+        }
+        if (isHL) {
+          stroke = "#0071e3"; sw = 3.2; dash = "8,4"; cls = "edge-flowing"; op = 1.0;
+        } else if (hasTrace) {
+          op = 0.16;
+        }
 
-        const my = (p1.y + p2.y) / 2;
-        const d = (Math.abs(p1.y - p2.y) < 10)
+        const midY = (p1.y + p2.y) / 2;
+        const pathD = Math.abs(p1.y - p2.y) < 10
           ? `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`
-          : `M ${p1.x} ${p1.y + 18} C ${p1.x} ${my}, ${p2.x} ${my}, ${p2.x} ${p2.y - 20}`;
-        parts.push(`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}" opacity="${opacity}" ${e.directionality === 'directed' ? `marker-end="${marker}"` : ''} />`);
+          : `M ${p1.x} ${p1.y + 24} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y - 24}`;
+
+        if (isHL) {
+          // Soft under-glow + flowing top stroke
+          out.push(`<path d="${pathD}" fill="none" stroke="rgba(0, 113, 227, 0.22)" stroke-width="8" stroke-linecap="round"/>`);
+        }
+        out.push(`<path d="${pathD}" class="${cls}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${op}"/>`);
       }
 
-      // Nodes
+      // Nodes (Clean Apple Pill-Cards)
       for (const n of topo.nodes) {
-        const { x, y } = nodeXY(n);
-        const w = 132, h = 42;
+        const { x, y } = nodePos(n);
+        const w = 152, h = 48;
         const en = energ[n.anchor_id] || { status: "unpowered" };
-        const isHL = STATE.highlightNodes.has(n.anchor_id);
-        const isOut = STATE.simOutageIds.has(n.anchor_id);
-        const isDeg = STATE.simDegradedIds.has(n.anchor_id);
+        const isHL = STATE.hlNodes.has(n.anchor_id);
+        const isSel = STATE.selectedNode === n.anchor_id;
+        const isOut = STATE.outageIds.has(n.anchor_id);
+        const isDeg = STATE.degradedIds.has(n.anchor_id);
         const isNO = n.switch_state === "NO";
-        const isSel = STATE.selectedNodeId === n.anchor_id;
 
-        let fill = "#ffffff", stroke = "#cbd5e1", txtCol = "#0f172a", op = 1.0;
-        if (en.status === "dual_redundant") { stroke = "#059669"; fill = "#ecfdf5"; }
-        else if (en.status === "single_primary") { stroke = "#3b82f6"; fill = "#eff6ff"; }
-        else if (en.status === "unpowered") { stroke = "#dc2626"; fill = "#fef2f2"; }
+        let bg = "#ffffff", bd = "rgba(0,0,0,0.09)", ink = "#1d1d1f", subInk = "#86868b", accentCol = "#0071e3";
+        let filt = "url(#cardShadow)";
+        let op = 1.0;
 
-        if (n.node_type === "utility_source") { fill = "#1e3a8a"; stroke = "#1e3a8a"; txtCol = "#ffffff"; }
-        if (n.node_type === "generator") { fill = "#7c2d12"; stroke = "#7c2d12"; txtCol = "#ffffff"; }
-        if (isNO) { fill = "#fffbeb"; stroke = "#d97706"; }
+        if (en.status === "dual_redundant") { accentCol = "#34c759"; }
+        else if (en.status === "unpowered") { accentCol = "#ff3b30"; bd = "rgba(255,59,48,0.45)"; bg = "#fff7f7"; }
+
+        if (n.node_type === "utility_source") {
+          bg = "#1d1d1f"; bd = "#1d1d1f"; ink = "#ffffff"; subInk = "rgba(255,255,255,0.68)"; accentCol = "#5ac8fa";
+        } else if (n.node_type === "generator") {
+          bg = "#3a2618"; bd = "#3a2618"; ink = "#ffffff"; subInk = "rgba(255,255,255,0.72)"; accentCol = "#ff9f0a";
+        } else if (isNO) {
+          bg = "#fffcf5"; bd = "rgba(255, 149, 0, 0.55)"; accentCol = "#ff9500";
+        }
 
         if (hasSim) {
-          if (isOut) { fill = "#fee2e2"; stroke = "#dc2626"; txtCol = "#991b1b"; }
-          else if (isDeg) { fill = "#fef3c7"; stroke = "#d97706"; txtCol = "#92400e"; }
+          if (isOut) { bg = "#fff1f0"; bd = "#ff3b30"; ink = "#b40010"; subInk = "#d70015"; accentCol = "#ff3b30"; }
+          else if (isDeg) { bg = "#fff8ec"; bd = "#ff9500"; ink = "#9a5000"; subInk = "#c96a00"; accentCol = "#ff9500"; }
         }
-        if (isHL || isSel) { stroke = "#1d4ed8"; op = 1.0; }
-        else if (hasTrace) { op = 0.28; }
+        if (isHL || isSel) {
+          bd = "#0071e3"; filt = "url(#glowBlue)"; op = 1.0;
+        } else if (hasTrace) {
+          op = 0.24;
+        }
 
-        const shortName = n.name.length > 13 ? n.name.slice(0, 12) + "…" : n.name;
-        const swBadge = (n.switch_state === "NO" || n.switch_state === "NC")
-          ? `<rect x="${x + w/2 - 26}" y="${y - h/2 - 7}" width="26" height="14" rx="4" fill="${isNO ? '#d97706' : '#059669'}"/><text x="${x + w/2 - 13}" y="${y - h/2 + 3}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${n.switch_state}</text>`
+        const label = n.name.length > 13 ? n.name.slice(0, 12) + "…" : n.name;
+        const sub = n.rated_capacity || n.voltage_level;
+        const swPill = (n.switch_state === "NO" || n.switch_state === "NC")
+          ? `<rect x="${x + w/2 - 34}" y="${y - h/2 - 9}" width="32" height="16" rx="8" fill="${isNO ? '#ff9500' : '#34c759'}"/><text x="${x + w/2 - 18}" y="${y - h/2 + 2}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${isNO ? '常开' : '常闭'}</text>`
           : "";
-        const modBadge = n.human_modified
-          ? `<circle cx="${x - w/2 + 6}" cy="${y - h/2 + 6}" r="5" fill="#7c3aed"/>`
+        const editDot = n.human_modified
+          ? `<circle cx="${x - w/2 + 8}" cy="${y - h/2 + 8}" r="4.5" fill="#8944ab"/>`
           : "";
 
-        parts.push(`
-          <g style="cursor:pointer;opacity:${op};" onclick="onNodeClick('${n.anchor_id}')">
-            <rect x="${x - w/2}" y="${y - h/2}" width="${w}" height="${h}" rx="8"
-              fill="${fill}" stroke="${stroke}" stroke-width="${isHL || isOut || isDeg ? 2.8 : 1.6}"
-              stroke-dasharray="${isNO ? '5,3' : ''}" />
-            <text x="${x}" y="${y - 3}" text-anchor="middle" font-size="11" font-weight="700" fill="${txtCol}">${shortName}</text>
-            <text x="${x}" y="${y + 12}" text-anchor="middle" font-size="9.5" fill="${txtCol === '#ffffff' ? '#cbd5e1' : '#64748b'}">${n.rated_capacity || n.voltage_level}</text>
-            ${swBadge}${modBadge}
+        out.push(`
+          <g class="topo-node" style="cursor:pointer;opacity:${op};" onclick="selectCanvasNode('${n.anchor_id}')">
+            <rect x="${x - w/2}" y="${y - h/2}" width="${w}" height="${h}" rx="13"
+              fill="${bg}" stroke="${bd}" stroke-width="${isHL || isSel || isOut || isDeg ? 2.2 : 1.1}"
+              stroke-dasharray="${isNO ? '5,3' : ''}" filter="${filt}" />
+            <g transform="translate(${x - w/2 + 20}, ${y})" style="color:${accentCol};">
+              ${nodeGlyph(n.node_type, isNO)}
+            </g>
+            <text x="${x - w/2 + 34}" y="${y - 3}" font-size="11.5" font-weight="600" fill="${ink}">${label}</text>
+            <text x="${x - w/2 + 34}" y="${y + 13}" font-size="10" fill="${subInk}">${sub.length > 16 ? sub.slice(0,15)+'…' : sub}</text>
+            ${swPill}${editDot}
           </g>
         `);
       }
 
-      svg.innerHTML = parts.join("");
+      svg.innerHTML = out.join("");
     }
 
-    async function onNodeClick(anchorId) {
-      STATE.selectedNodeId = anchorId;
-      STATE.simOutageIds.clear();
-      STATE.simDegradedIds.clear();
-      const node = STATE.topoBundle.topology.nodes.find(n => n.anchor_id === anchorId);
-      if (node && node.provenance) {
-        setCoreSheet(node.provenance.sheet_id, node.provenance.bbox_norm_px, `${node.name} (${node.provenance.extraction_source})`);
-        document.getElementById("cad-prov-tag").textContent = `出处：${node.provenance.sheet_id} · ${node.provenance.extraction_source === 'table' ? '表格提取' : '几何解析'}`;
-      }
+    function setActiveDock(key, cls = "") {
+      STATE.activeDock = key;
+      document.querySelectorAll(".dock-btn").forEach(b => {
+        b.classList.remove("active", "danger", "warn");
+        if (key && b.dataset.dock === key) {
+          b.classList.add("active");
+          if (cls) b.classList.add(cls);
+        }
+      });
+    }
+
+    async function selectCanvasNode(anchorId) {
+      STATE.selectedNode = anchorId;
+      STATE.outageIds.clear();
+      STATE.degradedIds.clear();
+      setActiveDock("trace");
+
+      const node = STATE.bundle.topology.nodes.find(n => n.anchor_id === anchorId);
       const tr = await api(`/api/topology/project-c/trace?anchor=${encodeURIComponent(anchorId)}`);
-      STATE.highlightNodes = new Set(tr.highlighted_nodes);
-      STATE.highlightEdges = new Set(tr.highlighted_edges);
-      document.getElementById("topo-mode-badge").textContent = `当前模式：上游溯源 (${tr.target_name})`;
-      document.getElementById("topo-mode-badge").className = "badge sld";
+      STATE.hlNodes = new Set(tr.highlighted_nodes);
+      STATE.hlEdges = new Set(tr.highlighted_edges);
       renderTopologySVG();
 
-      const statusZh = {
-        dual_redundant: "双路主电源冗余供电",
-        single_primary: "单路主电源供电",
-        backup_only: "仅后备电源维持",
-        unpowered: "失电 / 无有效上游电源",
-      }[tr.status] || tr.status;
+      const sheet = (STATE.bundle.topology.core_sheets || []).find(s => s.sheet_id === node.provenance.sheet_id);
+      const imgSrc = sheet ? "/" + sheet.preview_png : "";
+      const bbox = node.provenance ? node.provenance.bbox_norm_px : null;
 
-      document.getElementById("analysis-title").textContent = `上游供电溯源：${tr.target_name}`;
-      const resEl = document.getElementById("analysis-result");
-      resEl.innerHTML = `
-        <div style="margin-bottom:8px;">
-          <span class="badge ${tr.status === 'dual_redundant' ? 'ok' : (tr.status === 'unpowered' ? 'crit' : 'sld')}">${statusZh}</span>
-          <span style="font-size:12px;color:var(--slate);margin-left:8px;">
-            独立主电源：<strong>${tr.primary_sources.map(s => s.name).join(" + ") || "无"}</strong>
-            | 跨及子图：${tr.involved_sheets.join(", ") || "无"}
-          </span>
-        </div>
-        ${tr.paths.length === 0 ? '<p style="color:var(--red);font-weight:600;">未找到有效上游通电路径，请前往模块 4 检查断链或开关常态。</p>' : ''}
-        ${tr.paths.map((p, idx) => `
-          <div class="path-card">
-            <strong>供电路径 #${idx + 1}（起点：${p[0].name}）</strong>
-            <div class="path-chain">
-              ${p.map(step => `<span class="path-node-tag" onclick="focusNodeOnCAD('${step.anchor_id}')">${step.name}</span>`).join(" → ")}
-            </div>
-          </div>
-        `).join("")}
-      `;
-    }
-
-    function focusNodeOnCAD(anchorId) {
-      const node = STATE.topoBundle.topology.nodes.find(n => n.anchor_id === anchorId);
-      if (node && node.provenance) {
-        setCoreSheet(node.provenance.sheet_id, node.provenance.bbox_norm_px, node.name);
+      // Plain-human verdict copy!
+      const pNames = tr.primary_sources.map(s => s.name).join(" 和 ");
+      const bNames = tr.backup_sources.map(s => s.name).join("、");
+      let vCls = "good", vTitle = "", vDesc = "";
+      if (tr.status === "dual_redundant") {
+        vCls = "good"; vTitle = "供电很稳 · 双路独立冗余";
+        vDesc = `它的电分别来自 <strong>${pNames}</strong>，两路相互独立，哪怕其中一路检修或故障也不会断电。`;
+      } else if (tr.status === "single_primary") {
+        vCls = "warn"; vTitle = "单路供电 · 没有双路热备";
+        vDesc = `目前只有 <strong>${pNames}</strong> 这一路在给它供电。如果上游变压器或进线断开，这台设备会直接失电。`;
+      } else if (tr.status === "backup_only") {
+        vCls = "warn"; vTitle = "主电源已断 · 仅靠后备维持";
+        vDesc = `当前由后备电源（<strong>${bNames}</strong>）临时撑着，需要尽快恢复主用市电。`;
+      } else {
+        vCls = "bad"; vTitle = "目前没电 · 找不到上游电源";
+        vDesc = "在当前开关状态下，这台设备没有接通任何电源。可能是上游开关处于断开（常开）状态，或者图纸上漏连了线。";
       }
+
+      // Inline switch control if this node is a switch!
+      const isSw = ["breaker", "tie_breaker", "isolator", "fuse"].includes(node.node_type);
+      const swControlHtml = isSw ? `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--bg);">
+          <div>
+            <strong style="font-size:13px;display:block;">正常运行时开关状态</strong>
+            <span style="font-size:12px;color:var(--ink-secondary);">${node.switch_state === 'NC' ? '当前为常闭（允许通电）' : '当前为常开（平时断开隔离）'}</span>
+          </div>
+          <label class="apple-switch" title="切换正常态开合">
+            <input type="checkbox" ${node.switch_state === 'NC' ? 'checked' : ''} onchange="quickToggleSwitch('${node.anchor_id}', this.checked)" />
+            <span class="apple-slider"></span>
+          </label>
+        </div>
+      ` : "";
+
+      const srcLabel = node.provenance.extraction_source === "table" ? "来自干线表格提取" : "来自 CAD 图形解析";
+
+      document.getElementById("insp-title").textContent = node.name;
+      document.getElementById("insp-sub").textContent = `${node.voltage_level} · ${node.rated_capacity || node.cabinet_id} · ${srcLabel}`;
+      document.getElementById("insp-body").innerHTML = `
+        <div class="human-verdict ${vCls}">
+          <div class="v-title">${vTitle}</div>
+          <div class="v-desc">${vDesc}</div>
+        </div>
+
+        ${swControlHtml}
+
+        <div>
+          <div class="cad-mini-bar">
+            <span>它在原图里的位置：<strong>${sheet ? sheet.title : node.provenance.sheet_id}</strong></span>
+            <span>点图放大</span>
+          </div>
+          <div class="cad-mini-wrap" onclick='openLightbox("${imgSrc}", "${node.name} — 原图出处 (${sheet ? sheet.title : ''})", ${JSON.stringify(bbox)})'>
+            <img src="${imgSrc}" alt="原图定位" />
+            <div class="cad-loupe-box" style="${bbox ? `display:block;left:${bbox[0]*100}%;top:${bbox[1]*100}%;width:${bbox[2]*100}%;height:${bbox[3]*100}%;` : ''}"></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-size:13px;font-weight:600;color:var(--ink-secondary);margin-bottom:8px;">完整供电路径（共 ${tr.path_count} 条）</h4>
+          ${tr.paths.length === 0 ? '<p style="font-size:13px;color:var(--ink-tertiary);">暂无通电路径。</p>' : tr.paths.map((p, i) => `
+            <div class="chain-card" style="margin-bottom:8px;">
+              <h5>路径 ${i + 1} · 源头：${p[0].name}</h5>
+              <div class="chain-steps">
+                ${p.map(st => `<span class="chain-pill" onclick="selectCanvasNode('${st.anchor_id}')">${st.name}</span>`).join('<span style="color:var(--ink-tertiary);">→</span>')}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      openInspector();
     }
 
-    function runPresetTrace(anchorId) {
-      onNodeClick(anchorId);
+    async function quickToggleSwitch(anchorId, checked) {
+      const nextState = checked ? "NC" : "NO";
+      STATE.bundle = await api("/api/topology/project-c/patches", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ op: "set_switch_state", target_anchor: anchorId, payload: { switch_state: nextState }, note: `在画布检查器中将开关常态调整为 ${nextState}` }),
+      });
+      refreshGlobalStatus();
+      renderReviewView();
+      await selectCanvasNode(anchorId);
+      showToast(`已将该开关改为${nextState === "NC" ? "常闭" : "常开"}，并记入永久补丁层。`);
     }
 
-    async function runPresetFault(failedNodes, openSwitches, closedSwitches, label) {
-      STATE.highlightNodes.clear();
-      STATE.highlightEdges.clear();
+    function runDockTrace(btn) {
+      selectCanvasNode("C-S11::LOAD-IT-ROW1");
+    }
+
+    async function runDockFault(btn, failedNodes, openSwitches, closedSwitches, label) {
+      STATE.hlNodes.clear();
+      STATE.hlEdges.clear();
+      STATE.selectedNode = null;
+      toggleCustomPopover(false);
+
       const sim = await api("/api/topology/project-c/simulate", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({ failed_nodes: failedNodes, open_switches: openSwitches, closed_switches: closedSwitches }),
       });
-      STATE.simOutageIds = new Set(sim.full_outage_ids);
-      STATE.simDegradedIds = new Set(sim.redundancy_lost_ids);
-      document.getElementById("topo-mode-badge").textContent = `故障仿真：${label}`;
-      document.getElementById("topo-mode-badge").className = "badge crit";
+      STATE.outageIds = new Set(sim.full_outage_ids);
+      STATE.degradedIds = new Set(sim.redundancy_lost_ids);
+      if (btn && btn.dataset.dock) {
+        setActiveDock(btn.dataset.dock, sim.summary.full_outage_count > 0 ? "danger" : "warn");
+      } else {
+        setActiveDock(null);
+      }
       renderTopologySVG();
 
-      document.getElementById("analysis-title").textContent = `故障影响分析：${label}`;
-      document.getElementById("analysis-result").innerHTML = `
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <span class="badge crit">完全停电：${sim.summary.full_outage_count} 台</span>
-          <span class="badge warn">失去冗余（未断电）：${sim.summary.redundancy_lost_count} 台</span>
-          <span class="badge ok">供电正常：${sim.summary.unaffected_count} 台</span>
+      const outN = sim.summary.full_outage_count;
+      const degN = sim.summary.redundancy_lost_count;
+      const hasLiquidOutage = sim.full_outage_ids.includes("C-S11::LOAD-LIQUID-05");
+      let headline = outN === 0
+        ? `没有设备彻底断电 · ${degN} 处失去冗余`
+        : `${outN} 处会彻底断电 · ${degN} 处降为单路`;
+      let story = outN === 0
+        ? "所有受影响设备都顺利切到了另一路或后备电源上，业务不会中断，但冗余保护已经降级，需要抓紧抢修。"
+        : "标红的设备会直接黑屏停机；标橙的设备靠另一路顶住了，暂时不断电，但已经失去双路保护。";
+      if (hasLiquidOutage) {
+        story += ` <br><br><strong>注意到一个隐藏大坑：</strong>按理说「液冷算力集群 #5」有两路电，但因为 B 路在图纸批注改线时错接到了 A 段，它这次竟然跟着一起断电了。`;
+      }
+
+      document.getElementById("insp-title").textContent = "模拟停电结果";
+      document.getElementById("insp-sub").textContent = label;
+      document.getElementById("insp-body").innerHTML = `
+        <div class="human-verdict ${outN > 0 ? 'bad' : 'warn'}">
+          <div class="v-title">${headline}</div>
+          <div class="v-desc">${story}</div>
+          ${hasLiquidOutage ? `<button class="btn sm soft-red" style="margin-top:10px;" onclick="switchViewByName('review')">去「检查隐患与修正」一键修好它 →</button>` : ""}
         </div>
-        <div class="impact-section">
-          <strong style="color:var(--red);font-size:12.5px;">完全停电设备（失去全部电源）：</strong>
-          ${sim.full_outage.length === 0 ? '<p style="font-size:12px;color:var(--green);margin-top:4px;">无设备完全停电。</p>' : sim.full_outage.map(x => `
-            <div class="impact-item outage" onclick="focusNodeOnCAD('${x.anchor_id}')">
-              <strong>${x.name}</strong> (${x.sheet_id}) — ${x.reason}
+
+        <div>
+          <h4 style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:8px;">彻底断电的设备（${outN} 处）</h4>
+          ${sim.full_outage.length === 0 ? '<p style="font-size:13px;color:var(--green);">无设备彻底断电。</p>' : sim.full_outage.map(x => `
+            <div class="impact-row outage" onclick="selectCanvasNode('${x.anchor_id}')">
+              <strong>${x.name}</strong>
+              <span>${x.reason}</span>
             </div>
           `).join("")}
         </div>
-        <div class="impact-section">
-          <strong style="color:var(--amber);font-size:12.5px;">失去冗余设备（仍带电，可靠性下降）：</strong>
-          ${sim.redundancy_lost.length === 0 ? '<p style="font-size:12px;color:var(--muted);margin-top:4px;">无降级设备。</p>' : sim.redundancy_lost.map(x => `
-            <div class="impact-item degraded" onclick="focusNodeOnCAD('${x.anchor_id}')">
-              <strong>${x.name}</strong> (${x.sheet_id}) — ${x.reason}
+
+        <div>
+          <h4 style="font-size:13px;font-weight:600;color:var(--orange);margin-bottom:8px;">失去冗余但未断电（${degN} 处）</h4>
+          ${sim.redundancy_lost.length === 0 ? '<p style="font-size:13px;color:var(--ink-tertiary);">无降级设备。</p>' : sim.redundancy_lost.map(x => `
+            <div class="impact-row degraded" onclick="selectCanvasNode('${x.anchor_id}')">
+              <strong>${x.name}</strong>
+              <span>${x.reason}</span>
             </div>
           `).join("")}
         </div>
       `;
+      openInspector();
     }
 
-    function clearSimulation() {
-      STATE.highlightNodes.clear();
-      STATE.highlightEdges.clear();
-      STATE.simOutageIds.clear();
-      STATE.simDegradedIds.clear();
-      STATE.selectedNodeId = null;
-      document.getElementById("topo-mode-badge").textContent = "当前模式：正常态拓扑";
-      document.getElementById("topo-mode-badge").className = "badge ok";
-      document.getElementById("cad-hl-box").style.display = "none";
+    function runCustomSim() {
+      const failId = document.getElementById("sim-fail-select").value;
+      const closeId = document.getElementById("sim-close-select").value;
+      const n = STATE.bundle.topology.nodes.find(x => x.anchor_id === failId);
+      const isSw = ["breaker", "tie_breaker", "isolator", "fuse"].includes(n.node_type);
+      runDockFault(null, isSw ? [] : [failId], isSw ? [failId] : [], closeId ? [closeId] : [], `自定义：${n.name}${closeId ? ' + 合上备用开关' : ''}`);
+    }
+
+    function clearCanvasMode() {
+      STATE.hlNodes.clear();
+      STATE.hlEdges.clear();
+      STATE.outageIds.clear();
+      STATE.degradedIds.clear();
+      STATE.selectedNode = null;
+      setActiveDock(null);
+      toggleCustomPopover(false);
+      closeInspector();
       renderTopologySVG();
     }
 
-    function populateSimDropdowns() {
-      const nodes = STATE.topoBundle.topology.nodes;
-      const failSel = document.getElementById("sim-fail-select");
-      failSel.innerHTML = nodes.map(n => `<option value="${n.anchor_id}">${n.name} (${n.anchor_id})</option>`).join("");
-      failSel.value = "C-S15::1TR-01A";
+    // =========================================================================
+    // VIEW 2: 整理 CAD 图纸
+    // =========================================================================
+    const PROJ_HUMAN_COPY = {
+      "project-c": { tag: "主推全链路样本", short: "大型数据中心全套施工图", desc: "63 张图覆盖 10kV 到末端列头柜；帮您去重了 75 个打印插件重叠框，还发现目录和实际页数对不上。" },
+      "project-b": { tag: "无框图聚类试金石", short: "巴拿马 270V 全直流项目", desc: "一半图纸直接画在图框外面；系统过滤了建筑楼层线，用空间聚类把 17 张散落的架构图全捞了回来。" },
+      "project-a": { tag: "海外无块嵌套框", short: "印尼雅加达 IPM 低压系统", desc: "全程没有图框块，全靠双层细线矩形框起来；自动去重嵌套内框，干净拆出 19 张。" },
+    };
 
-      const noSwitches = nodes.filter(n => n.switch_state === "NO");
-      const closeSel = document.getElementById("sim-close-select");
-      closeSel.innerHTML = `<option value="">（不闭合任何常开开关）</option>` +
-        noSwitches.map(n => `<option value="${n.anchor_id}">闭合常开：${n.name}</option>`).join("");
+    async function loadModule1() {
+      const data = await api("/api/projects");
+      STATE.projects = data.projects;
+      const wrap = document.getElementById("m1-proj-cards");
+      wrap.innerHTML = STATE.projects.map(p => {
+        const info = PROJ_HUMAN_COPY[p.project_id] || { tag: "工程样本", short: p.project_label, desc: "" };
+        return `
+          <button class="proj-card ${p.project_id === STATE.m1ProjId ? 'active' : ''}" onclick="selectM1Project('${p.project_id}')">
+            <div class="proj-card-top">
+              <span class="proj-tag">${info.tag}</span>
+              <span style="font-size:12px;color:var(--ink-tertiary);">${p.project_id}</span>
+            </div>
+            <h3>${info.short}</h3>
+            <p class="desc">${info.desc}</p>
+            <div class="nums">
+              <div><strong>${p.stats.total_sheets}</strong><span>实拆子图</span></div>
+              <div><strong style="color:var(--accent);">${p.stats.power_sld_count}</strong><span>配电系统图</span></div>
+              <div><strong style="color:var(--orange);">${p.stats.rescued_frameless_sheets || p.stats.deduped_frames}</strong><span>${p.stats.rescued_frameless_sheets ? '无框挽救' : '去重重叠框'}</span></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+      STATE.m1Manifest = await api(`/api/projects/${STATE.m1ProjId}/manifest`);
+      renderM1Detail();
     }
 
-    function runCustomSimulation() {
-      const failId = document.getElementById("sim-fail-select").value;
-      const closeId = document.getElementById("sim-close-select").value;
-      const failNode = STATE.topoBundle.topology.nodes.find(n => n.anchor_id === failId);
-      const isSw = ["breaker", "isolator", "fuse", "tie_breaker"].includes(failNode.node_type);
-      runPresetFault(
-        isSw ? [] : [failId],
-        isSw ? [failId] : [],
-        closeId ? [closeId] : [],
-        `自定义仿真 (${failNode.name})`
-      );
+    async function selectM1Project(pid) {
+      STATE.m1ProjId = pid;
+      await loadModule1();
     }
 
-    // ===================== MODULE 4 =====================
-    function renderModule4() {
-      const b = STATE.topoBundle;
-      const chk = b.consistency;
-      const badge = document.getElementById("m4-issue-badge");
-      badge.textContent = chk.total_issues === 0 ? "0 缺陷 · 通过" : `${chk.total_issues} 项待处理`;
-      badge.className = "badge " + (chk.total_issues === 0 ? "ok" : "crit");
+    function renderM1Detail() {
+      const m = STATE.m1Manifest;
+      if (!m) return;
+      document.getElementById("m1-qa-strip").innerHTML = m.project_qa.map(q => `
+        <div class="qa-note ${q.severity}">
+          <span class="dot"></span>
+          <span>${q.message}</span>
+        </div>
+      `).join("");
+      showOverview();
+      renderM1SheetList();
+    }
 
-      const listEl = document.getElementById("m4-issues-list");
-      if (chk.issues.length === 0) {
-        listEl.innerHTML = `<div class="qa-item info">所有 5 类电气一致性校验全部通过，未发现无源负载、悬空跨图、异常环路或伪双路冲突。</div>`;
+    function showOverview() {
+      const m = STATE.m1Manifest;
+      STATE.m1CurrentImg = "/" + m.overview_png;
+      STATE.m1CurrentTitle = `${m.project_label} — 整套自动拆分总览`;
+      document.getElementById("m1-stage-title").textContent = "整套图纸自动拆分总览";
+      document.getElementById("m1-stage-img").src = STATE.m1CurrentImg;
+    }
+
+    function openCurrentM1Lightbox() {
+      if (STATE.m1CurrentImg) openLightbox(STATE.m1CurrentImg, STATE.m1CurrentTitle);
+    }
+
+    function setM1Filter(f, btn) {
+      STATE.m1Filter = f;
+      document.querySelectorAll(".fpill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderM1SheetList();
+    }
+
+    function renderM1SheetList() {
+      const m = STATE.m1Manifest;
+      const list = m.sheets.filter(sh => {
+        if (STATE.m1Filter === "sld") return sh.selected_for_topology;
+        if (STATE.m1Filter === "review") return sh.human_review_status === "needs_review" || sh.qa_flags.length > 0;
+        if (STATE.m1Filter === "filtered") return !sh.selected_for_topology;
+        return true;
+      });
+      document.getElementById("m1-sheet-list").innerHTML = list.map(sh => {
+        const needsOk = (sh.detection_method === "orphan_cluster" || sh.human_review_status === "needs_review") && sh.human_review_status !== "human_approved";
+        return `
+          <div class="sheet-row" onclick="clickM1Sheet('${sh.sheet_id}')">
+            <div class="sheet-row-left">
+              <div class="sheet-row-title">#${String(sh.index).padStart(2,'0')} ${sh.title}</div>
+              <div class="sheet-row-meta">
+                <span>${sh.doc_no}</span>
+                <span class="tag-soft ${sh.selected_for_topology ? 'blue' : ''}">${sh.category_label}</span>
+                ${sh.detection_method === 'orphan_cluster' ? '<span class="tag-soft orange">无框聚类捞回</span>' : ''}
+                ${sh.human_review_status === 'human_approved' ? '<span class="tag-soft green">已人工确认</span>' : ''}
+                ${sh.preview_png ? '<span class="tag-soft">可看高清切片</span>' : ''}
+              </div>
+            </div>
+            <div class="sheet-row-right" onclick="event.stopPropagation()">
+              ${needsOk ? `<button class="btn sm soft-green" onclick="approveM1Sheet('${sh.sheet_id}')">确认无误</button>` : ''}
+              <label class="apple-switch" title="是否纳入拓扑解析">
+                <input type="checkbox" ${sh.selected_for_topology ? 'checked' : ''} onchange="toggleM1Sheet('${sh.sheet_id}', this.checked)" />
+                <span class="apple-slider"></span>
+              </label>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function clickM1Sheet(sheetId) {
+      const sh = STATE.m1Manifest.sheets.find(s => s.sheet_id === sheetId);
+      if (!sh) return;
+      if (!sh.preview_png) {
+        showToast("这张子图暂未生成单独切片，右侧可继续切换「配电图」查看已渲染的高清核心图。");
+        return;
+      }
+      STATE.m1CurrentImg = "/" + sh.preview_png;
+      STATE.m1CurrentTitle = `#${String(sh.index).padStart(2,'0')} ${sh.title} (${sh.doc_no})`;
+      document.getElementById("m1-stage-title").textContent = STATE.m1CurrentTitle;
+      document.getElementById("m1-stage-img").src = STATE.m1CurrentImg;
+    }
+
+    async function toggleM1Sheet(sheetId, checked) {
+      await api(`/api/projects/${STATE.m1ProjId}/sheets/${sheetId}/review`, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ selected_for_topology: checked, human_review_status: "human_approved" }),
+      });
+      await loadModule1();
+      showToast(checked ? "已把这张图纳入后续拓扑解析。" : "已把这张图从解析列表中排除。");
+    }
+
+    async function approveM1Sheet(sheetId) {
+      await api(`/api/projects/${STATE.m1ProjId}/sheets/${sheetId}/review`, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ human_review_status: "human_approved" }),
+      });
+      await loadModule1();
+      showToast("已确认放行这张子图。");
+    }
+
+    // =========================================================================
+    // VIEW 3: 检查隐患与修正
+    // =========================================================================
+    function refreshGlobalStatus() {
+      const n = STATE.bundle.consistency.total_issues;
+      const dot = document.getElementById("top-issue-dot");
+      const txt = document.getElementById("top-issue-text");
+      if (n === 0) {
+        dot.classList.remove("warn");
+        txt.textContent = "全部配电检查已通过";
       } else {
-        listEl.innerHTML = chk.issues.map(iss => {
-          let quickBtns = "";
+        dot.classList.add("warn");
+        txt.textContent = `${n} 处隐患待确认`;
+      }
+    }
+
+    function renderReviewView() {
+      const chk = STATE.bundle.consistency;
+      document.getElementById("issues-heading").textContent =
+        chk.total_issues === 0 ? "太好了，所有隐患都已处理完毕" : `系统自动筛出了 ${chk.total_issues} 处需要您拍板的问题`;
+
+      const container = document.getElementById("issues-container");
+      if (chk.issues.length === 0) {
+        container.innerHTML = `<div class="surface"><p style="color:var(--green);font-weight:600;">五类自动一致性检查全部通过：无失电设备、无未配对跨页引线、无异常环路、无伪双路共源冲突。</p></div>`;
+      } else {
+        container.innerHTML = chk.issues.map(iss => {
+          let title = iss.category_label, btns = "";
           if (!iss.whitelisted) {
-            if (iss.category === "UNRESOLVED_XREF" && iss.target_anchor.startsWith("E-")) {
-              quickBtns = `
-                <button class="btn sm success" onclick="applyQuickPatch('confirm_stitch','${iss.target_anchor}',{},'对照原图核实 接至接至1AH12A 为笔误，确认母联跨页拼接')">确认跨图拼接</button>
-                <button class="btn sm danger" onclick="applyQuickPatch('reject_stitch','${iss.target_anchor}',{},'人工拒绝候选跨图连接')">拒绝连线</button>
+            if (iss.category === "UNRESOLVED_XREF") {
+              title = "跨页引线有原图笔误，需要您点头确认";
+              btns = `
+                <button class="btn sm primary" onclick="sendPatch('confirm_stitch','${iss.target_anchor}',{},'确认原图笔误 接至接至1AH12A 就是母联跨页对接')">我核对过了，确认连上</button>
+                <button class="btn sm soft-red" onclick="sendPatch('reject_stitch','${iss.target_anchor}',{},'拒绝该条候选跨页连接')">不对，断开它</button>
               `;
-            } else if (iss.category === "PSEUDO_DUAL_REDUNDANCY" && iss.target_anchor === "C-S11::LOAD-LIQUID-05") {
-              quickBtns = `
-                <button class="btn sm success" onclick="fixPseudoDualLiquid()">一键改接 RPPA-05B 至 UPS-OUT-B（消除伪双路）</button>
+            } else if (iss.category === "PSEUDO_DUAL_REDUNDANCY") {
+              title = "高危：液冷机柜名义双路，其实全挂在 A 路";
+              btns = `
+                <button class="btn sm primary" onclick="fixLiquidDual()">一键把 B 路改接到 B 段母线</button>
+                <button class="btn sm" onclick="jumpToNode('${iss.target_anchor}')">去画布上看一眼</button>
               `;
             } else if (iss.category === "ISOLATED_OR_SWITCH_ANOMALY") {
-              quickBtns = `
-                <button class="btn sm primary" onclick="applyQuickPatch('whitelist_issue','${iss.issue_id}',{},'核对图纸确认为真实备用柜，加白名单')">确认为备用柜（加白名单）</button>
+              title = "2AH11B 开关柜下口没接线（疑似备用柜）";
+              btns = `
+                <button class="btn sm soft-green" onclick="sendPatch('whitelist_issue','${iss.issue_id}',{},'核对图纸确认为真实备用柜，不再报警')">确实是备用柜，不用报警</button>
+                <button class="btn sm" onclick="jumpToNode('${iss.target_anchor}')">去画布上看一眼</button>
               `;
             } else {
-              quickBtns = `<button class="btn sm" onclick="applyQuickPatch('whitelist_issue','${iss.issue_id}',{},'人工已复核')">标记已复核</button>`;
+              btns = `<button class="btn sm" onclick="sendPatch('whitelist_issue','${iss.issue_id}',{},'已人工复核')">标记已核对</button>`;
             }
           }
           return `
-            <div class="issue-card ${iss.severity} ${iss.whitelisted ? 'whitelisted' : ''}">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-                <span class="badge ${iss.severity === 'critical' ? 'crit' : 'warn'}">${iss.category_label}</span>
-                <span style="font-size:11px;color:var(--muted);">${iss.sheet_id || ''}</span>
+            <div class="issue-item ${iss.whitelisted ? 'resolved' : ''}">
+              <div class="issue-top">
+                <span class="issue-sev" style="color:${iss.severity === 'critical' ? 'var(--red)' : 'var(--orange)'};">
+                  <span class="status-dot" style="background:${iss.severity === 'critical' ? 'var(--red-bright)' : 'var(--orange-bright)'};"></span>
+                  ${iss.whitelisted ? '已人工确认忽略' : (iss.severity === 'critical' ? '严重隐患' : '待您确认')}
+                </span>
+                <span style="font-size:12px;color:var(--ink-tertiary);">${iss.sheet_id || ''}</span>
               </div>
-              <div style="font-size:12.5px;margin-bottom:5px;">${iss.message}</div>
-              <div style="font-size:11.5px;color:var(--slate);margin-bottom:8px;">建议：${iss.suggested_action}</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">${quickBtns}</div>
+              <h4>${title}</h4>
+              <p>${iss.message}</p>
+              <div class="issue-actions">${btns}</div>
             </div>
           `;
         }).join("");
       }
 
-      // Populate editor dropdowns
-      const nodes = b.topology.nodes;
-      const opts = nodes.map(n => `<option value="${n.anchor_id}">${n.name} [${n.anchor_id}]</option>`).join("");
-      const editSel = document.getElementById("edit-node-select");
-      const prevEdit = editSel.value;
-      editSel.innerHTML = opts;
-      if (prevEdit) editSel.value = prevEdit;
-      populateNodeEditor();
-
-      document.getElementById("edge-from-select").innerHTML = opts;
-      document.getElementById("edge-to-select").innerHTML = opts;
-
-      // Render Patch Audit Log
-      const ps = b.topology.patch_summary;
-      document.getElementById("m4-patch-count").textContent = `${ps.applied_count} 条已生效`;
-      const logEl = document.getElementById("m4-patch-log");
+      // Patches list
+      const ps = STATE.bundle.topology.patch_summary;
+      document.getElementById("patch-count-tag").textContent = `${ps.applied_count} 条已生效`;
+      const pl = document.getElementById("patch-list");
       if (ps.applied.length === 0) {
-        logEl.innerHTML = `<p style="font-size:12px;color:var(--muted);">当前尚无人工补丁。可在左侧一键修复缺陷，或在中间表单手动修改节点与连线。</p>`;
+        pl.innerHTML = `<p style="font-size:13px;color:var(--ink-tertiary);padding:8px 0;">您还没有做过修改。点左侧按钮修好一两处后，再试试右上角的「重新解析底层图纸」。</p>`;
       } else {
-        logEl.innerHTML = ps.applied.slice().reverse().map(p => `
-          <div class="patch-row">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${p.patch_id} · ${p.op}</strong>
-              <button class="btn sm danger" onclick="undoPatch('${p.patch_id}')">撤销</button>
+        pl.innerHTML = ps.applied.slice().reverse().map(p => `
+          <div class="patch-item">
+            <div>
+              <strong>${p.note || p.op}</strong>
+              <span>锚定对象：<code>${p.target_anchor}</code> · ${p.timestamp}</span>
             </div>
-            <div style="font-family:Consolas,monospace;font-size:11px;color:var(--blue);margin:2px 0;">锚点：${p.target_anchor}</div>
-            <div style="color:var(--slate);">${p.note || JSON.stringify(p.payload)}</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">${p.timestamp} · 状态：重放生效</div>
+            <button class="btn sm soft-red" onclick="undoPatch('${p.patch_id}')">撤销</button>
           </div>
         `).join("");
       }
+
+      // Populate editor & custom sim dropdowns
+      const nodes = STATE.bundle.topology.nodes;
+      const opts = nodes.map(n => `<option value="${n.anchor_id}">${n.name}</option>`).join("");
+      ["edit-node-select", "edge-from", "edge-to", "sim-fail-select"].forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = opts;
+        if (prev) el.value = prev;
+      });
+      if (!document.getElementById("sim-fail-select").value) {
+        document.getElementById("sim-fail-select").value = "C-S15::1TR-01A";
+      }
+      const noSw = nodes.filter(n => n.switch_state === "NO");
+      document.getElementById("sim-close-select").innerHTML =
+        `<option value="">不合上任何备用开关</option>` +
+        noSw.map(n => `<option value="${n.anchor_id}">顺手合上：${n.name}</option>`).join("");
+      fillNodeForm();
     }
 
-    function populateNodeEditor() {
+    function fillNodeForm() {
       const id = document.getElementById("edit-node-select").value;
-      const n = STATE.topoBundle.topology.nodes.find(x => x.anchor_id === id);
+      const n = STATE.bundle.topology.nodes.find(x => x.anchor_id === id);
       if (!n) return;
       document.getElementById("edit-node-name").value = n.name;
       document.getElementById("edit-node-sw").value = n.switch_state || "NA";
       document.getElementById("edit-node-rated").value = n.rated_capacity || "";
     }
 
-    async function applyQuickPatch(op, targetAnchor, payload, note) {
-      STATE.topoBundle = await api("/api/topology/project-c/patches", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
+    function jumpToNode(anchorId) {
+      switchViewByName("canvas");
+      setTimeout(() => selectCanvasNode(anchorId), 60);
+    }
+
+    async function sendPatch(op, targetAnchor, payload, note) {
+      STATE.bundle = await api("/api/topology/project-c/patches", {
+        method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({ op, target_anchor: targetAnchor, payload, note }),
       });
-      refreshHeaderBadges();
+      refreshGlobalStatus();
       renderTopologySVG();
-      renderModule4();
-      showToast(`补丁已持久化并实时重算：${note}`);
+      renderReviewView();
+      showToast(`已保存：${note}`);
     }
 
-    async function fixPseudoDualLiquid() {
-      // Delete miswired A-side edge to RPPA-05B, add clean B-side edge from UPS-OUT-B -> RPPA-05B
+    async function fixLiquidDual() {
       await api("/api/topology/project-c/patches", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ op: "delete_edge", target_anchor: "E-36-MISWIRED-B", payload: {}, note: "删除批注0105误接至A段母线的错误边" }),
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ op: "delete_edge", target_anchor: "E-36-MISWIRED-B", payload: {}, note: "断开 RPPA-05B 误接在 A 段母线上的错误连线" }),
       });
-      STATE.topoBundle = await api("/api/topology/project-c/patches", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
+      STATE.bundle = await api("/api/topology/project-c/patches", {
+        method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
-          op: "add_edge",
-          target_anchor: "E-HUMAN-RPPA05B",
-          payload: { from_anchor: "C-S17::UPS-OUT-B", to_anchor: "C-S11::RPPA-05B", directionality: "directed", edge_kind: "table_derived", raw_ref_text: "人工核正：01AN-02B → RPPA-05B" },
-          note: "将液冷列头柜 RPPA-05B 改接至独立 B 路母线 01AN-02B，恢复真 2N 冗余",
+          op: "add_edge", target_anchor: "E-HUMAN-RPPA05B",
+          payload: { from_anchor: "C-S17::UPS-OUT-B", to_anchor: "C-S11::RPPA-05B", directionality: "directed", edge_kind: "table_derived" },
+          note: "将液冷列头柜 RPPA-05B 改接到 B 段输出母线，恢复真双路冗余",
         }),
       });
-      refreshHeaderBadges();
+      refreshGlobalStatus();
       renderTopologySVG();
-      renderModule4();
-      showToast("已修正液冷集群伪双路共源冲突！回到 Tab 2 重跑 1TR-01A 停电仿真可见其不再掉电。");
+      renderReviewView();
+      showToast("改接好了！现在去「试试停 1# 变压器」，液冷集群已经不会断电了。");
     }
 
-    async function submitNodeUpdate() {
-      const anchor = document.getElementById("edit-node-select").value;
+    async function submitNodePatch() {
+      const id = document.getElementById("edit-node-select").value;
       const payload = {
         name: document.getElementById("edit-node-name").value.trim(),
         switch_state: document.getElementById("edit-node-sw").value,
         rated_capacity: document.getElementById("edit-node-rated").value.trim(),
       };
-      const note = document.getElementById("edit-node-note").value.trim() || "人工修改节点属性";
-      await applyQuickPatch("update_node", anchor, payload, note);
+      const note = document.getElementById("edit-node-note").value.trim() || "手动修正设备参数";
+      await sendPatch("update_node", id, payload, note);
     }
 
-    async function submitAddEdge() {
-      const fromA = document.getElementById("edge-from-select").value;
-      const toA = document.getElementById("edge-to-select").value;
-      if (fromA === toA) { showToast("起点和终点不能相同"); return; }
-      const note = document.getElementById("edge-note").value.trim() || "人工新增连接边";
-      await applyQuickPatch("add_edge", `EDGE-${Date.now()}`, { from_anchor: fromA, to_anchor: toA, directionality: "directed" }, note);
+    async function submitEdgePatch() {
+      const u = document.getElementById("edge-from").value;
+      const v = document.getElementById("edge-to").value;
+      if (u === v) { showToast("上游和下游不能选同一台设备"); return; }
+      const note = document.getElementById("edge-note").value.trim() || "手动补齐供电连线";
+      await sendPatch("add_edge", `EDGE-${Date.now()}`, { from_anchor: u, to_anchor: v, directionality: "directed" }, note);
     }
 
-    async function undoPatch(patchId) {
-      STATE.topoBundle = await api(`/api/topology/project-c/patches/${patchId}`, { method: "DELETE" });
-      refreshHeaderBadges();
+    async function undoPatch(pid) {
+      STATE.bundle = await api(`/api/topology/project-c/patches/${pid}`, { method: "DELETE" });
+      refreshGlobalStatus();
       renderTopologySVG();
-      renderModule4();
-      showToast(`已撤销补丁 ${patchId}`);
+      renderReviewView();
+      showToast("已撤销这条修改。");
     }
 
     async function triggerReparse() {
       const res = await api("/api/topology/project-c/reparse", { method: "POST" });
-      STATE.topoBundle = res;
-      refreshHeaderBadges();
+      STATE.bundle = res;
+      refreshGlobalStatus();
       renderTopologySVG();
-      renderModule4();
-      const banner = document.getElementById("reparse-banner");
-      banner.style.display = "flex";
-      banner.innerHTML = `<strong>[底层重跑验证通过]</strong><span>${res.reparse_notice}</span>`;
-      showToast("底层 CAD 已重新解析，人工补丁 100% 自动保留！");
+      renderReviewView();
+      const b = document.getElementById("reparse-banner");
+      b.style.display = "block";
+      b.textContent = `刚刚重新解析了一遍底层 CAD 图纸：您之前的 ${res.topology.patch_summary.applied_count} 条人工修正全部自动保留生效（冲突 ${res.topology.patch_summary.conflict_count} 条），没有被覆盖。`;
+      showToast("底层已重跑，您的修改稳稳还在。");
     }
 
-    async function resetAllPatches() {
-      STATE.topoBundle = await api("/api/topology/project-c/reset-patches", { method: "POST" });
+    async function resetPatches() {
+      STATE.bundle = await api("/api/topology/project-c/reset-patches", { method: "POST" });
       document.getElementById("reparse-banner").style.display = "none";
-      refreshHeaderBadges();
+      refreshGlobalStatus();
       renderTopologySVG();
-      renderModule4();
-      showToast("已清空所有人工补丁，恢复初始自动解析缺陷态。");
+      renderReviewView();
+      showToast("已恢复到刚解析完图纸时的初始状态。");
     }
 
+    // =========================================================================
     // Boot
-    (async function init() {
-      await selectProject("project-c");
-      await loadTopology();
+    // =========================================================================
+    window.addEventListener("resize", () => {
+      moveSegThumb(document.querySelector(".seg-btn.active"), true);
+    });
+
+    (async function boot() {
+      initCanvasGestures();
+      STATE.bundle = await api("/api/topology/project-c");
+      refreshGlobalStatus();
+      renderTopologySVG();
+      renderReviewView();
+      resetCamera(true);
+      moveSegThumb(document.querySelector(".seg-btn.active"), true);
+      await loadModule1();
+      // Gently highlight default trace after first paint so the canvas immediately tells a clear story
+      setTimeout(() => selectCanvasNode("C-S11::LOAD-IT-ROW1"), 180);
     })();
   </script>
 </body>
