@@ -74,31 +74,54 @@ python backend/cad_ingestion/splitter.py
 
 ---
 
-## 四、目录结构
+## 四、运行效果预览（零外部额度直接检视）
+
+| 1. 导入与拆图（支持现场拖入 `.dxf`/`.dwg` + 3 套真图质检） | 2. 供电溯源与原图橙框定位 |
+| :---: | :---: |
+| ![Tab 1 导入与拆图](docs/screenshots/01_tab1_import_split.png) | ![Tab 2 查电溯源](docs/screenshots/02_tab2_trace_loupe.png) |
+
+| 3. 试停电实验（支持图上无限多开关/故障叠加） | 4. 图上直接改（点设备编辑/拉线、点连线删除/确认） |
+| :---: | :---: |
+| ![Tab 2 试停电实验](docs/screenshots/03_tab2_experiment_mode.png) | ![Tab 2 图上直接改](docs/screenshots/04_tab2_visual_edit_mode.png) |
+
+| 5. 检查隐患与修正（5 类体检 + 重跑保人工补丁） | 6. AI 探索助手（BYOK 多模型 + 零 Key 离线回放） |
+| :---: | :---: |
+| ![Tab 3 检查隐患与修正](docs/screenshots/05_tab3_review_issues.png) | ![Tab 4 AI 探索助手](docs/screenshots/06_tab4_agent_harness.png) |
+
+---
+
+## 五、核心文档与目录结构
+
+- **设计与复盘文档**：[docs/DESIGN_AND_RETROSPECTIVE.md](docs/DESIGN_AND_RETROSPECTIVE.md)（数据建模、技术选型与权衡、3 套真图踩坑与周末取舍、100 套图纸生产级演进）
+- **AI 协同研发心路历程与大模型成本/兜底说明**：[docs/AI_COLLABORATION_AND_THINKING_LOG.md](docs/AI_COLLABORATION_AND_THINKING_LOG.md)
+- **完整 PRD 与架构规划**：[docs/PRD.md](docs/PRD.md)
 
 ```text
 power-topo-demo/
-├── app.py                              # 一键启动入口
-├── requirements.txt                    # 可选 CAD 重跑依赖（Web 演示零外部依赖）
-├── README.md                           # 本说明文档
+├── app.py                                      # 一键启动入口
+├── requirements.txt                            # 可选依赖（Web 演示与离线回放零外部依赖）
+├── README.md                                   # 本说明文档
 ├── docs/
-│   └── DESIGN_AND_RETROSPECTIVE.md     # 1~3 页核心设计与复盘文档
+│   ├── DESIGN_AND_RETROSPECTIVE.md             # 核心设计与复盘文档
+│   ├── AI_COLLABORATION_AND_THINKING_LOG.md    # AI 协同过程、模型成本与兜底说明
+│   ├── PRD.md                                  # 产品需求与系统解耦规划
+│   └── screenshots/                            # 6 张全功能干净运行截图
 ├── backend/
-│   ├── cad_ingestion/splitter.py       # 模块 1：多策略图框拆分、聚类挽救、分类、质检与渲染
-│   ├── topology_extractor/extractor.py # 模块 2：5张核心关联图开关/表格解析与跨图拼接
-│   ├── state_store/store.py            # 模块 4：Raw + Anchor-Keyed HumanPatch 双层存储与重放器
-│   ├── power_engine/engine.py          # 模块 3：有向电气溯源、停电/去冗余仿真与 5 类校验内核
-│   ├── agent_harness/harness.py        # 多模型 BYOK Agent Harness（Gemini 4 Interactions API + 5 受控工具 + 离线回放）
-│   └── api/server.py                   # 轻量 HTTP REST API 与静态文件服务
+│   ├── cad_ingestion/splitter.py               # 模块 1：多策略图框拆分、聚类挽救、自适应兜底、分类与渲染
+│   ├── topology_extractor/extractor.py         # 模块 2：5张核心关联图开关/表格解析与跨图拼接
+│   ├── state_store/store.py                    # 模块 4：Raw + Anchor-Keyed HumanPatch 双层存储与重放器
+│   ├── power_engine/engine.py                  # 模块 3：有向电气溯源、停电/去冗余仿真与 5 类校验内核
+│   ├── agent_harness/harness.py                # 多模型 BYOK Agent Harness（Gemini 4 Interactions API + 5 受控工具 + 离线回放）
+│   └── api/server.py                           # 轻量 HTTP REST API（含现场 .dxf/.dwg 导入）与静态服务
 ├── frontend/
-│   └── index.html                      # Apple 设计语言交互工作台（流体画布 + 拆图台 + 校对台 + AI 探索助手）
+│   └── index.html                              # Apple 设计语言交互工作台（4 步自然流 + 三模式直接操控画布）
 ├── data/
-│   ├── cad_text_index.json             # 3 套真实 CAD 项目的全量矢量文本与框外批注检索索引
-│   ├── manifests/                      # 3 套真图（A/B/C）预跑拆分清单与质检结果 JSON
-│   ├── renders/                        # 3 套真图自动拆分总览图 + 关键单张高清 CAD 切片 PNG
-│   ├── topology/                       # Project C 原始解析拓扑快照（raw.json）
-│   └── patches/                        # 持久化人工修正补丁文件（patches.json）
+│   ├── cad_text_index.json                     # 3 套真实 CAD 项目的全量矢量文本与框外批注检索索引
+│   ├── manifests/                              # 3 套真图（A/B/C）预跑拆分清单与质检结果 JSON
+│   ├── renders/                                # 3 套真图自动拆分总览图 + 关键单张高清 CAD 切片 PNG
+│   ├── topology/                               # Project C 原始解析拓扑快照（raw.json）
+│   └── patches/                                # 持久化人工修正补丁文件（patches.json）
 └── tests/
-    ├── test_power_engine_and_patches.py # 核心图引擎与重跑保补丁单元测试
-    └── test_agent_harness.py            # Agent 工具、安全边界与离线回放单元测试
+    ├── test_power_engine_and_patches.py        # 核心图引擎与重跑保补丁单元测试
+    └── test_agent_harness.py                   # Agent 工具、安全边界与离线回放单元测试
 ```
