@@ -391,21 +391,62 @@
       opacity: 0.5;
     }
 
-    /* Floating Canvas Prompt Pill (top-left below navbar) */
+    /* Floating Canvas Mode Switcher & Guide Pill (top-left below navbar) */
     .canvas-guide {
       position: fixed;
-      top: 76px; left: 20px; z-index: 40;
+      top: 76px; left: 20px; z-index: 42;
       background: var(--glass-chrome);
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       border: 1px solid var(--hairline);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), var(--shadow-sm);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), var(--shadow-md);
       border-radius: var(--r-pill);
-      padding: 7px 14px;
+      padding: 4px 12px 4px 4px;
       display: inline-flex; align-items: center; gap: 10px;
+      max-width: calc(100vw - 460px);
     }
-    .canvas-guide span { font-size: 12.5px; color: var(--ink-secondary); white-space: nowrap; }
-    .canvas-guide strong { color: var(--ink); font-weight: 600; }
+    .mode-pills {
+      display: inline-flex; gap: 2px; padding: 2px;
+      border-radius: var(--r-pill); background: rgba(118, 118, 128, 0.12);
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--ink-secondary);
+      padding: 5px 12px; border-radius: var(--r-pill);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, transform 90ms ease-out;
+    }
+    .mode-btn:active { transform: scale(0.95); }
+    .mode-btn.active.m-trace { background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(0,113,227,0.28); }
+    .mode-btn.active.m-experiment { background: var(--orange-bright); color: #fff; box-shadow: 0 2px 6px rgba(255,149,0,0.32); }
+    .mode-btn.active.m-edit { background: var(--purple); color: #fff; box-shadow: 0 2px 6px rgba(137,68,171,0.30); }
+    .mode-hint {
+      font-size: 12px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topo-node { transition: opacity 160ms ease; }
+    .topo-node:hover rect { filter: url(#glowBlue); }
+    .topo-edge-hit {
+      fill: none; stroke: transparent; stroke-width: 16; stroke-linecap: round;
+      pointer-events: none; cursor: pointer; transition: stroke 130ms ease;
+    }
+    #view-canvas.mode-edit .topo-edge-hit { pointer-events: stroke; }
+    #view-canvas.mode-edit .topo-edge-hit:hover { stroke: rgba(137, 68, 171, 0.28); }
+    .exp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .exp-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 600;
+      border: none; cursor: pointer; transition: transform 90ms ease;
+    }
+    .exp-chip:active { transform: scale(0.95); }
+    .exp-chip.open-sw { background: var(--red-soft); color: var(--red); }
+    .exp-chip.close-sw { background: var(--green-soft); color: var(--green); }
+    .exp-chip.fail-nd { background: var(--red-soft); color: var(--red); }
+    .sheet-search {
+      width: 100%; padding: 8px 13px; border-radius: var(--r-pill);
+      border: 1px solid var(--hairline-strong); background: var(--bg);
+      font-size: 13px; color: var(--ink); outline: none;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .sheet-search:focus { background: #fff; border-color: var(--accent); }
 
     /* Floating Zoom Controls (bottom-left) */
     .zoom-dock {
@@ -836,7 +877,12 @@
     </div>
 
     <div class="canvas-guide" id="canvas-guide">
-      <span><strong>Project C 全链路供电图</strong> · 点设备查电源，按住拖动画布、滚轮缩放</span>
+      <div class="mode-pills" role="group" aria-label="画布交互模式">
+        <button class="mode-btn active m-trace" data-cmode="trace" onclick="setCanvasMode('trace')">查电溯源</button>
+        <button class="mode-btn" data-cmode="experiment" onclick="setCanvasMode('experiment')">试停电实验</button>
+        <button class="mode-btn" data-cmode="edit" onclick="setCanvasMode('edit')">图上直接改</button>
+      </div>
+      <span class="mode-hint" id="canvas-mode-hint">点任意设备查电源路径与原图定位</span>
     </div>
 
     <div class="zoom-dock" aria-label="画布缩放">
@@ -845,39 +891,7 @@
       <button onclick="zoomBy(1.18)" title="放大">+</button>
     </div>
 
-    <div class="action-dock" id="action-dock">
-      <button class="dock-btn" data-dock="trace" onclick="runDockTrace(this)">查电从哪来</button>
-      <div class="dock-sep"></div>
-      <button class="dock-btn" data-dock="tr1" onclick="runDockFault(this, ['C-S15::1TR-01A'], [], [], '停掉 1# 主变压器 (1TR-01A)')">试试停 1# 变压器</button>
-      <button class="dock-btn" data-dock="gen" onclick="runDockFault(this, ['C-S15::UTILITY-1A'], [], ['C-S19::1AH04A'], '市电 1A 断电，柴发 1AH04A 顶上')">试试市电断了开柴发</button>
-      <button class="dock-btn" data-dock="tie" onclick="runDockFault(this, ['C-S15::UTILITY-1A'], ['C-S19::1AH02A'], ['C-S19::1AH12A'], '市电 1A 断电，合上 10kV 母联支援')">试试合上母联支援</button>
-      <div class="dock-sep"></div>
-      <button class="dock-btn" id="btn-custom-pop" onclick="toggleCustomPopover()">自选开关试停…</button>
-      <button class="dock-btn" onclick="clearCanvasMode()">恢复正常</button>
-    </div>
-
-    <div class="custom-popover" id="custom-popover">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:14.5px;">自己挑一台设备或开关来模拟</strong>
-        <button class="close-round" onclick="toggleCustomPopover(false)">×</button>
-      </div>
-      <div class="field">
-        <label>1. 假设哪台设备故障，或者拉开哪个开关？</label>
-        <select id="sim-fail-select"></select>
-      </div>
-      <div class="field">
-        <label>2. 再叠加断开第 2 个开关/设备（可选，模拟多重故障）</label>
-        <select id="sim-fail2-select"></select>
-      </div>
-      <div class="field">
-        <label>3. 需要顺手合上哪个常开（NO）的备用/母联开关吗？</label>
-        <select id="sim-close-select"></select>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-        <button class="btn sm" onclick="toggleCustomPopover(false)">取消</button>
-        <button class="btn sm primary" onclick="runCustomSim()">开始模拟</button>
-      </div>
-    </div>
+    <div class="action-dock" id="action-dock"></div>
 
     <!-- Right Translucent Inspector (Spring animated from right) -->
     <aside class="inspector" id="inspector" aria-label="设备与影响详情">
@@ -953,6 +967,7 @@
               <button class="fpill" onclick="setM1Filter('filtered', this)">已过滤</button>
             </div>
           </div>
+          <input class="sheet-search" id="m1-sheet-search" type="search" placeholder="搜图号或图名，例如 10kV、UPS、列头柜、巴拿马…" oninput="STATE.m1Query=this.value.trim().toLowerCase(); renderM1SheetList();" />
           <div class="sheet-list" id="m1-sheet-list"></div>
         </div>
       </div>
@@ -967,7 +982,8 @@
           <h2>帮您先查了一遍隐患，改完重跑也不会丢</h2>
           <p>自动解析难免遇到原图笔误或设计改线。您可以在下面逐条核对并修正；因为人工修改独立保存在补丁层，哪怕以后底层重新解析 CAD，您的每一条确认都会稳稳保留。</p>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn soft-blue" onclick="openCanvasInEditMode()">去供电图上直接可视化改图 →</button>
           <button class="btn primary" onclick="triggerReparse()">重新解析底层图纸（验证修改还在）</button>
           <button class="btn" onclick="resetPatches()">恢复初始状态</button>
         </div>
@@ -995,7 +1011,7 @@
 
           <details class="adv-editor">
             <summary>
-              <span>手动微调任意设备、开关常态或连线</span>
+              <span>（备选）用列表表单微调设备或连线</span>
               <span style="font-size:12px;color:var(--accent);font-weight:500;">展开</span>
             </summary>
             <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--hairline);">
@@ -1311,10 +1327,18 @@
     const STATE = {
       view: "sheets",
       canvasInitialized: false,
+      canvasMode: "trace", // "trace" | "experiment" | "edit"
+      expOpenSwitches: new Set(),
+      expClosedSwitches: new Set(),
+      expFailedNodes: new Set(),
+      selectedEdgeId: null,
+      connectFromNode: null,
       projects: [],
       supportsDwg: false,
       m1ProjId: "project-c",
       m1Filter: "all",
+      m1Query: "",
+      m1ActiveSheetId: null,
       m1Manifest: null,
       m1CurrentImg: "",
       m1CurrentTitle: "",
@@ -1370,12 +1394,12 @@
       moveSegThumb(btn);
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + viewName).classList.add("active");
-      toggleCustomPopover(false);
       window.scrollTo({ top: 0, behavior: "instant" });
       if (viewName === "canvas") {
         resetCamera(!STATE.canvasInitialized);
         if (!STATE.canvasInitialized) {
           STATE.canvasInitialized = true;
+          setCanvasMode("trace", false);
           setTimeout(() => selectCanvasNode("C-S11::LOAD-IT-ROW1"), 120);
         }
       }
@@ -1407,7 +1431,7 @@
       }
 
       vp.addEventListener("pointerdown", (e) => {
-        if (e.target.closest(".topo-node")) return; // let node tap handle itself
+        if (e.target.closest(".topo-node") || e.target.closest(".topo-edge-hit")) return; // let node/edge tap handle itself
         dragging = true;
         vp.classList.add("dragging");
         vp.setPointerCapture(e.pointerId);
@@ -1532,33 +1556,16 @@
       wakeSprings();
     }
 
-    function toggleCustomPopover(force = null) {
-      const pop = document.getElementById("custom-popover");
-      const open = force !== null ? force : !pop.classList.contains("open");
-      pop.classList.toggle("open", open);
-    }
-
-    function openLightbox(imgSrc, title, loupeBox = null) {
-      document.getElementById("lightbox-img").src = imgSrc;
-      document.getElementById("lightbox-title").textContent = title;
-      const lb = document.getElementById("lightbox-loupe");
-      if (loupeBox && loupeBox.length === 4) {
-        lb.style.display = "block";
-        lb.style.left = (loupeBox[0] * 100) + "%";
-        lb.style.top = (loupeBox[1] * 100) + "%";
-        lb.style.width = (loupeBox[2] * 100) + "%";
-        lb.style.height = (loupeBox[3] * 100) + "%";
-      } else {
-        lb.style.display = "none";
-      }
-      document.getElementById("lightbox-scrim").classList.add("open");
-    }
-
-    function closeLightbox() {
-      document.getElementById("lightbox-scrim").classList.remove("open");
-    }
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { closeLightbox(); toggleCustomPopover(false); }
+      if (e.key === "Escape") {
+        closeLightbox();
+        if (STATE.connectFromNode) {
+          STATE.connectFromNode = null;
+          updateCanvasChrome();
+          renderTopologySVG();
+          showToast("已取消拉线操作。");
+        }
+      }
     });
 
     // =========================================================================
@@ -1630,16 +1637,19 @@
         if (!u || !v) continue;
         const p1 = nodePos(u), p2 = nodePos(v);
         const isHL = STATE.hlEdges.has(e.edge_id);
+        const isSelEdge = STATE.canvasMode === "edit" && STATE.selectedEdgeId === e.edge_id;
         const isAmbig = e.stitch_status === "ambiguous_pending";
         const isTbl = e.edge_kind === "table_derived";
 
-        let stroke = "rgba(29, 29, 31, 0.22)", sw = 1.8, dash = "", cls = "", op = 1.0;
+        let stroke = "rgba(29, 29, 31, 0.24)", sw = 1.8, dash = "", cls = "", op = 1.0;
         if (isTbl) { stroke = "rgba(0, 130, 153, 0.45)"; dash = "4,4"; }
         if (isAmbig) { stroke = "#ff9500"; sw = 2.6; dash = "6,5"; }
         if (hasSim && (STATE.outageIds.has(e.to_anchor) || STATE.outageIds.has(e.from_anchor))) {
           stroke = "rgba(255, 59, 48, 0.32)"; dash = "3,4";
         }
-        if (isHL) {
+        if (isSelEdge) {
+          stroke = "#8944ab"; sw = 3.6; dash = ""; op = 1.0;
+        } else if (isHL) {
           stroke = "#0071e3"; sw = 3.2; dash = "8,4"; cls = "edge-flowing"; op = 1.0;
         } else if (hasTrace) {
           op = 0.16;
@@ -1650,11 +1660,12 @@
           ? `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`
           : `M ${p1.x} ${p1.y + 24} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y - 24}`;
 
-        if (isHL) {
-          // Soft under-glow + flowing top stroke
-          out.push(`<path d="${pathD}" fill="none" stroke="rgba(0, 113, 227, 0.22)" stroke-width="8" stroke-linecap="round"/>`);
+        if (isHL || isSelEdge) {
+          out.push(`<path d="${pathD}" fill="none" stroke="${isSelEdge ? 'rgba(137, 68, 171, 0.26)' : 'rgba(0, 113, 227, 0.22)'}" stroke-width="8" stroke-linecap="round"/>`);
         }
         out.push(`<path d="${pathD}" class="${cls}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${op}"/>`);
+        // Generous 16px transparent hit stroke for direct click-to-edit / click-to-delete in Edit Mode
+        out.push(`<path d="${pathD}" class="topo-edge-hit" onclick="onCanvasEdgeClick('${e.edge_id}')"/>`);
       }
 
       // Nodes (Clean Apple Pill-Cards)
@@ -1664,6 +1675,10 @@
         const en = energ[n.anchor_id] || { status: "unpowered" };
         const isHL = STATE.hlNodes.has(n.anchor_id);
         const isSel = STATE.selectedNode === n.anchor_id;
+        const isConnectSrc = STATE.canvasMode === "edit" && STATE.connectFromNode === n.anchor_id;
+        const isExpOpen = STATE.expOpenSwitches.has(n.anchor_id);
+        const isExpClose = STATE.expClosedSwitches.has(n.anchor_id);
+        const isExpFail = STATE.expFailedNodes.has(n.anchor_id);
         const isOut = STATE.outageIds.has(n.anchor_id);
         const isDeg = STATE.degradedIds.has(n.anchor_id);
         const isNO = n.switch_state === "NO";
@@ -1687,32 +1702,48 @@
           if (isOut) { bg = "#fff1f0"; bd = "#ff3b30"; ink = "#b40010"; subInk = "#d70015"; accentCol = "#ff3b30"; }
           else if (isDeg) { bg = "#fff8ec"; bd = "#ff9500"; ink = "#9a5000"; subInk = "#c96a00"; accentCol = "#ff9500"; }
         }
-        if (isHL || isSel) {
-          bd = "#0071e3"; filt = "url(#glowBlue)"; op = 1.0;
+        if (isExpOpen || isExpFail) {
+          bd = "#d70015"; bg = "#ffe5e5"; ink = "#a4000f"; subInk = "#d70015"; accentCol = "#d70015";
+        } else if (isExpClose) {
+          bd = "#248a3d"; bg = "#eaf9ee"; ink = "#165c27"; subInk = "#248a3d"; accentCol = "#248a3d";
+        }
+        if (isConnectSrc) {
+          bd = "#8944ab"; bg = "#f7efff"; filt = "url(#glowBlue)"; op = 1.0;
+        } else if (isHL || isSel) {
+          bd = STATE.canvasMode === "edit" ? "#8944ab" : "#0071e3"; filt = "url(#glowBlue)"; op = 1.0;
         } else if (hasTrace) {
           op = 0.24;
         }
 
         const label = n.name.length > 13 ? n.name.slice(0, 12) + "…" : n.name;
         const sub = n.rated_capacity || n.voltage_level;
-        const swPill = (n.switch_state === "NO" || n.switch_state === "NC")
-          ? `<rect x="${x + w/2 - 34}" y="${y - h/2 - 9}" width="32" height="16" rx="8" fill="${isNO ? '#ff9500' : '#34c759'}"/><text x="${x + w/2 - 18}" y="${y - h/2 + 2}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${isNO ? '常开' : '常闭'}</text>`
-          : "";
+        let topBadge = "";
+        if (isExpOpen) {
+          topBadge = `<rect x="${x + w/2 - 50}" y="${y - h/2 - 10}" width="50" height="17" rx="8.5" fill="#d70015"/><text x="${x + w/2 - 25}" y="${y - h/2 + 1.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">模拟拉开</text>`;
+        } else if (isExpClose) {
+          topBadge = `<rect x="${x + w/2 - 50}" y="${y - h/2 - 10}" width="50" height="17" rx="8.5" fill="#248a3d"/><text x="${x + w/2 - 25}" y="${y - h/2 + 1.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">模拟合上</text>`;
+        } else if (isExpFail) {
+          topBadge = `<rect x="${x + w/2 - 50}" y="${y - h/2 - 10}" width="50" height="17" rx="8.5" fill="#d70015"/><text x="${x + w/2 - 25}" y="${y - h/2 + 1.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">模拟故障</text>`;
+        } else if (isConnectSrc) {
+          topBadge = `<rect x="${x + w/2 - 50}" y="${y - h/2 - 10}" width="50" height="17" rx="8.5" fill="#8944ab"/><text x="${x + w/2 - 25}" y="${y - h/2 + 1.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">连线起点</text>`;
+        } else if (n.switch_state === "NO" || n.switch_state === "NC") {
+          topBadge = `<rect x="${x + w/2 - 34}" y="${y - h/2 - 9}" width="32" height="16" rx="8" fill="${isNO ? '#ff9500' : '#34c759'}"/><text x="${x + w/2 - 18}" y="${y - h/2 + 2}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${isNO ? '常开' : '常闭'}</text>`;
+        }
         const editDot = n.human_modified
           ? `<circle cx="${x - w/2 + 8}" cy="${y - h/2 + 8}" r="4.5" fill="#8944ab"/>`
           : "";
 
         out.push(`
-          <g class="topo-node" style="cursor:pointer;opacity:${op};" onclick="selectCanvasNode('${n.anchor_id}')">
+          <g class="topo-node" style="cursor:pointer;opacity:${op};" onclick="onCanvasNodeClick('${n.anchor_id}')">
             <rect x="${x - w/2}" y="${y - h/2}" width="${w}" height="${h}" rx="13"
-              fill="${bg}" stroke="${bd}" stroke-width="${isHL || isSel || isOut || isDeg ? 2.2 : 1.1}"
-              stroke-dasharray="${isNO ? '5,3' : ''}" filter="${filt}" />
+              fill="${bg}" stroke="${bd}" stroke-width="${isHL || isSel || isOut || isDeg || isExpOpen || isExpClose || isExpFail || isConnectSrc ? 2.4 : 1.1}"
+              stroke-dasharray="${(isNO && !isExpClose) || isExpOpen ? '5,3' : ''}" filter="${filt}" />
             <g transform="translate(${x - w/2 + 20}, ${y})" style="color:${accentCol};">
-              ${nodeGlyph(n.node_type, isNO)}
+              ${nodeGlyph(n.node_type, (isNO && !isExpClose) || isExpOpen)}
             </g>
             <text x="${x - w/2 + 34}" y="${y - 3}" font-size="11.5" font-weight="600" fill="${ink}">${label}</text>
             <text x="${x - w/2 + 34}" y="${y + 13}" font-size="10" fill="${subInk}">${sub.length > 16 ? sub.slice(0,15)+'…' : sub}</text>
-            ${swPill}${editDot}
+            ${topBadge}${editDot}
           </g>
         `);
       }
@@ -1720,22 +1751,487 @@
       svg.innerHTML = out.join("");
     }
 
-    function setActiveDock(key, cls = "") {
-      STATE.activeDock = key;
-      document.querySelectorAll(".dock-btn").forEach(b => {
-        b.classList.remove("active", "danger", "warn");
-        if (key && b.dataset.dock === key) {
-          b.classList.add("active");
-          if (cls) b.classList.add(cls);
+    function openLightbox(imgSrc, title, loupeBox = null) {
+      document.getElementById("lightbox-img").src = imgSrc;
+      document.getElementById("lightbox-title").textContent = title;
+      const lb = document.getElementById("lightbox-loupe");
+      if (loupeBox && loupeBox.length === 4) {
+        lb.style.display = "block";
+        lb.style.left = (loupeBox[0] * 100) + "%";
+        lb.style.top = (loupeBox[1] * 100) + "%";
+        lb.style.width = (loupeBox[2] * 100) + "%";
+        lb.style.height = (loupeBox[3] * 100) + "%";
+      } else {
+        lb.style.display = "none";
+      }
+      document.getElementById("lightbox-scrim").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox-scrim").classList.remove("open");
+    }
+
+    // =========================================================================
+    // Direct-Manipulation Canvas Modes: Trace / Experiment / Visual Edit
+    // =========================================================================
+    function updateCanvasChrome() {
+      const m = STATE.canvasMode;
+      const viewEl = document.getElementById("view-canvas");
+      viewEl.classList.toggle("mode-edit", m === "edit");
+      viewEl.classList.toggle("mode-experiment", m === "experiment");
+
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        b.classList.remove("active", "m-trace", "m-experiment", "m-edit");
+        if (b.dataset.cmode === m) {
+          b.classList.add("active", "m-" + m);
         }
       });
+
+      const hint = document.getElementById("canvas-mode-hint");
+      const dock = document.getElementById("action-dock");
+
+      if (m === "trace") {
+        hint.textContent = "点任意设备查电源路径与原图定位 · 拖拽平移 / 滚轮缩放";
+        dock.innerHTML = `
+          <button class="dock-btn active" onclick="selectCanvasNode('C-S11::LOAD-IT-ROW1')">查电：双路 IT 机柜 #1</button>
+          <div class="dock-sep"></div>
+          <button class="dock-btn" onclick="applyExperimentPreset(['C-S15::1TR-01A'], [], [], '停掉 1# 主变压器 (1TR-01A)')">试试停 1# 变压器</button>
+          <button class="dock-btn" onclick="setCanvasMode('experiment')">自由试停电实验 →</button>
+          <button class="dock-btn" onclick="setCanvasMode('edit')">图上直接修改 →</button>
+        `;
+      } else if (m === "experiment") {
+        const cnt = STATE.expOpenSwitches.size + STATE.expClosedSwitches.size + STATE.expFailedNodes.size;
+        hint.textContent = cnt > 0
+          ? `实验模式：已叠加 ${cnt} 处开关/故障 · 继续点图上任意开关或设备即可叠加`
+          : "实验模式：直接点图上任意开关（拉开/合上）或设备（停电），支持无限叠加";
+        dock.innerHTML = `
+          <button class="dock-btn" onclick="applyExperimentPreset(['C-S15::1TR-01A'], [], [], '停 1# 变压器')">快捷：停 1# 变压器</button>
+          <button class="dock-btn" onclick="applyExperimentPreset(['C-S15::UTILITY-1A'], [], ['C-S19::1AH04A'], '市电1A断+柴发顶上')">快捷：市电断开柴发</button>
+          <button class="dock-btn" onclick="applyExperimentPreset(['C-S15::UTILITY-1A'], ['C-S19::1AH02A'], ['C-S19::1AH12A'], '市电1A断+合母联')">快捷：合上母联支援</button>
+          <div class="dock-sep"></div>
+          <button class="dock-btn ${cnt > 0 ? 'active danger' : ''}" onclick="resetExperiment()">清空实验复位${cnt > 0 ? ` (${cnt})` : ''}</button>
+        `;
+      } else {
+        hint.textContent = STATE.connectFromNode
+          ? "拉线中：请直接点击目标下游设备完成连线（按 Esc 取消）"
+          : "编辑模式：点任意设备改属性/拉新线，直接点任意连线删除或确认拼接";
+        dock.innerHTML = `
+          ${STATE.connectFromNode
+            ? `<button class="dock-btn active" style="background:var(--purple);" onclick="cancelVisualConnect()">取消拉线</button>`
+            : `<span style="font-size:12.5px;color:var(--purple);font-weight:600;padding:0 10px;">图上直接改 · 每次修改自动存入永久补丁层</span>`}
+          <div class="dock-sep"></div>
+          <button class="dock-btn" onclick="switchViewByName('review')">去核对隐患与测试重跑 →</button>
+          <button class="dock-btn" onclick="setCanvasMode('trace')">退出编辑</button>
+        `;
+      }
+    }
+
+    function setCanvasMode(mode, notify = true) {
+      STATE.canvasMode = mode;
+      STATE.connectFromNode = null;
+      STATE.selectedEdgeId = null;
+
+      if (mode === "trace") {
+        STATE.expOpenSwitches.clear();
+        STATE.expClosedSwitches.clear();
+        STATE.expFailedNodes.clear();
+        STATE.outageIds.clear();
+        STATE.degradedIds.clear();
+      } else if (mode === "experiment") {
+        STATE.hlNodes.clear();
+        STATE.hlEdges.clear();
+        STATE.selectedNode = null;
+        if (STATE.expOpenSwitches.size + STATE.expClosedSwitches.size + STATE.expFailedNodes.size === 0) {
+          openExperimentIntroInspector();
+        } else {
+          runLiveExperimentSim();
+        }
+      } else if (mode === "edit") {
+        STATE.hlNodes.clear();
+        STATE.hlEdges.clear();
+        STATE.outageIds.clear();
+        STATE.degradedIds.clear();
+        STATE.expOpenSwitches.clear();
+        STATE.expClosedSwitches.clear();
+        STATE.expFailedNodes.clear();
+        openEditIntroInspector();
+      }
+
+      updateCanvasChrome();
+      renderTopologySVG();
+      if (notify) {
+        const tips = {
+          trace: "已切回「查电溯源」模式：点任意设备查电源路径。",
+          experiment: "已进入「试停电实验」模式：直接点图上任意开关或设备即可叠加模拟。",
+          edit: "已进入「图上直接改」模式：点设备改属性或拉线，点连线可直接删除或确认。",
+        };
+        showToast(tips[mode]);
+      }
+    }
+
+    function openCanvasInEditMode() {
+      switchViewByName("canvas");
+      setTimeout(() => setCanvasMode("edit"), 80);
+    }
+
+    function onCanvasNodeClick(anchorId) {
+      if (STATE.canvasMode === "trace") {
+        selectCanvasNode(anchorId);
+      } else if (STATE.canvasMode === "experiment") {
+        toggleExperimentNode(anchorId);
+      } else if (STATE.canvasMode === "edit") {
+        handleEditNodeClick(anchorId);
+      }
+    }
+
+    function onCanvasEdgeClick(edgeId) {
+      if (STATE.canvasMode !== "edit") return;
+      STATE.connectFromNode = null;
+      STATE.selectedNode = null;
+      STATE.selectedEdgeId = edgeId;
+      updateCanvasChrome();
+      renderTopologySVG();
+      openEdgeEditorInspector(edgeId);
+    }
+
+    // ---- EXPERIMENT MODE (Click unlimited switches/devices directly on canvas) ----
+    function openExperimentIntroInspector() {
+      document.getElementById("insp-title").textContent = "试停电实验室";
+      document.getElementById("insp-sub").textContent = "直接在左侧供电图上点选任意多个开关或设备";
+      document.getElementById("insp-body").innerHTML = `
+        <div class="human-verdict">
+          <div class="v-title">像操作真实配电室一样做实验</div>
+          <div class="v-desc">
+            • 点击绿色<strong>「常闭开关」</strong> → 模拟<strong>拉开断电</strong><br>
+            • 点击橙色<strong>「常开开关」</strong> → 模拟<strong>合上支援</strong>（如母联/柴发）<br>
+            • 点击<strong>变压器 / 市电 / UPS</strong> → 模拟<strong>设备故障停运</strong><br><br>
+            可以同时叠加任意多个开关和设备，右侧会实时算清哪些彻底黑屏、哪些只是失去冗余。
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn soft-red" onclick="applyExperimentPreset(['C-S15::1TR-01A'], [], [], '停掉 1# 主变压器')">一键演练：停 1# 变压器（看液冷暗坑）</button>
+          <button class="btn soft-orange" onclick="applyExperimentPreset(['C-S15::UTILITY-1A'], [], ['C-S19::1AH04A'], '市电1A断+合柴发')">一键演练：市电 1A 断了开柴发顶上</button>
+          <button class="btn soft-blue" onclick="applyExperimentPreset(['C-S15::UTILITY-1A'], ['C-S19::1AH02A'], ['C-S19::1AH12A'], '市电1A断+合母联')">一键演练：断开进线并合上 10kV 母联</button>
+        </div>
+      `;
+      openInspector();
+    }
+
+    function toggleExperimentNode(anchorId) {
+      const n = STATE.bundle.topology.nodes.find(x => x.anchor_id === anchorId);
+      if (!n) return;
+      const isSw = ["breaker", "tie_breaker", "isolator", "fuse"].includes(n.node_type);
+      if (isSw && n.switch_state === "NC") {
+        if (STATE.expOpenSwitches.has(anchorId)) STATE.expOpenSwitches.delete(anchorId);
+        else STATE.expOpenSwitches.add(anchorId);
+      } else if (isSw && n.switch_state === "NO") {
+        if (STATE.expClosedSwitches.has(anchorId)) STATE.expClosedSwitches.delete(anchorId);
+        else STATE.expClosedSwitches.add(anchorId);
+      } else {
+        if (STATE.expFailedNodes.has(anchorId)) STATE.expFailedNodes.delete(anchorId);
+        else STATE.expFailedNodes.add(anchorId);
+      }
+      updateCanvasChrome();
+      runLiveExperimentSim();
+    }
+
+    function applyExperimentPreset(failedNodes, openSwitches, closedSwitches, label) {
+      STATE.canvasMode = "experiment";
+      STATE.hlNodes.clear();
+      STATE.hlEdges.clear();
+      STATE.selectedNode = null;
+      STATE.selectedEdgeId = null;
+      STATE.expFailedNodes = new Set(failedNodes);
+      STATE.expOpenSwitches = new Set(openSwitches);
+      STATE.expClosedSwitches = new Set(closedSwitches);
+      updateCanvasChrome();
+      runLiveExperimentSim(label);
+    }
+
+    function resetExperiment() {
+      STATE.expOpenSwitches.clear();
+      STATE.expClosedSwitches.clear();
+      STATE.expFailedNodes.clear();
+      STATE.outageIds.clear();
+      STATE.degradedIds.clear();
+      updateCanvasChrome();
+      renderTopologySVG();
+      openExperimentIntroInspector();
+      showToast("实验已全部复位，恢复正常供电状态。");
+    }
+
+    async function runLiveExperimentSim(customTitle = "") {
+      const openArr = Array.from(STATE.expOpenSwitches);
+      const closeArr = Array.from(STATE.expClosedSwitches);
+      const failArr = Array.from(STATE.expFailedNodes);
+
+      if (openArr.length + closeArr.length + failArr.length === 0) {
+        STATE.outageIds.clear();
+        STATE.degradedIds.clear();
+        renderTopologySVG();
+        openExperimentIntroInspector();
+        return;
+      }
+
+      const sim = await api("/api/topology/project-c/simulate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ failed_nodes: failArr, open_switches: openArr, closed_switches: closeArr }),
+      });
+      STATE.outageIds = new Set(sim.full_outage_ids);
+      STATE.degradedIds = new Set(sim.redundancy_lost_ids);
+      renderTopologySVG();
+
+      const byId = Object.fromEntries(STATE.bundle.topology.nodes.map(n => [n.anchor_id, n]));
+      const chips = [
+        ...openArr.map(id => `<button class="exp-chip open-sw" onclick="toggleExperimentNode('${id}')" title="点击取消">拉开：${escapeHtml(byId[id]?.name || id)} ×</button>`),
+        ...closeArr.map(id => `<button class="exp-chip close-sw" onclick="toggleExperimentNode('${id}')" title="点击取消">合上：${escapeHtml(byId[id]?.name || id)} ×</button>`),
+        ...failArr.map(id => `<button class="exp-chip fail-nd" onclick="toggleExperimentNode('${id}')" title="点击取消">故障：${escapeHtml(byId[id]?.name || id)} ×</button>`),
+      ].join("");
+
+      const outN = sim.summary.full_outage_count;
+      const degN = sim.summary.redundancy_lost_count;
+      const hasLiquidOutage = sim.full_outage_ids.includes("C-S11::LOAD-LIQUID-05");
+      let headline = outN === 0
+        ? (degN === 0 ? "全站供电不受影响" : `没有设备彻底断电 · ${degN} 处失去冗余`)
+        : `${outN} 处会彻底断电 · ${degN} 处降为单路`;
+      let story = outN === 0
+        ? (degN === 0 ? "当前操作没有造成任何设备断电或降级。您可以继续点击图上其他开关叠加实验。" : "所有受影响设备都顺利切到了另一路或后备电源上，业务不会中断，但冗余保护已经降级。")
+        : "标红的设备会直接黑屏停机；标橙的设备靠另一路顶住了，暂时不断电，但已经失去双路保护。";
+      if (hasLiquidOutage) {
+        story += ` <br><br><strong>注意到一个隐藏大坑：</strong>按理说「液冷算力集群 #5」有两路电，但因为 B 路错接到了 A 段，它这次竟然跟着一起断电了。`;
+      }
+
+      document.getElementById("insp-title").textContent = "实时试停电结果";
+      document.getElementById("insp-sub").textContent = customTitle || `当前叠加 ${openArr.length + closeArr.length + failArr.length} 处操作（继续点图可随时增减）`;
+      document.getElementById("insp-body").innerHTML = `
+        <div class="chain-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h5 style="margin:0;">当前叠加的实验操作（点 × 单独撤回）</h5>
+            <button class="btn sm" style="padding:2px 9px;font-size:11.5px;" onclick="resetExperiment()">全部复位</button>
+          </div>
+          <div class="exp-chips">${chips}</div>
+        </div>
+
+        <div class="human-verdict ${outN > 0 ? 'bad' : (degN > 0 ? 'warn' : 'good')}">
+          <div class="v-title">${headline}</div>
+          <div class="v-desc">${story}</div>
+          ${hasLiquidOutage ? `<button class="btn sm soft-red" style="margin-top:10px;" onclick="setCanvasMode('edit')">切到「图上直接改」亲手改线修复 →</button>` : ""}
+        </div>
+
+        <div>
+          <h4 style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:8px;">彻底断电的设备（${outN} 处）</h4>
+          ${sim.full_outage.length === 0 ? '<p style="font-size:13px;color:var(--green);">无设备彻底断电。</p>' : sim.full_outage.map(x => `
+            <div class="impact-row outage" onclick="toggleExperimentNode('${x.anchor_id}')">
+              <strong>${escapeHtml(x.name)}</strong>
+              <span>${escapeHtml(x.reason)}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div>
+          <h4 style="font-size:13px;font-weight:600;color:var(--orange);margin-bottom:8px;">失去冗余但未断电（${degN} 处）</h4>
+          ${sim.redundancy_lost.length === 0 ? '<p style="font-size:13px;color:var(--ink-tertiary);">无降级设备。</p>' : sim.redundancy_lost.map(x => `
+            <div class="impact-row degraded" onclick="toggleExperimentNode('${x.anchor_id}')">
+              <strong>${escapeHtml(x.name)}</strong>
+              <span>${escapeHtml(x.reason)}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      openInspector();
+    }
+
+    // ---- VISUAL EDIT MODE (Click any node or edge directly on canvas) ----
+    function openEditIntroInspector() {
+      const ps = STATE.bundle.topology.patch_summary;
+      document.getElementById("insp-title").textContent = "图上直接改（编辑模式）";
+      document.getElementById("insp-sub").textContent = `当前已生效 ${ps.applied_count} 条永久人工补丁`;
+      document.getElementById("insp-body").innerHTML = `
+        <div class="human-verdict" style="background:rgba(137,68,171,0.08);">
+          <div class="v-title" style="color:var(--purple);">直接点画布上的设备或连线就能改</div>
+          <div class="v-desc">
+            • <strong>点击任意设备卡片</strong>：修改名称、设备类型、正常态开关（常闭/常开）或容量；也能从该设备直接拉一条新连线到下游。<br><br>
+            • <strong>直接点击任意连线</strong>：删除错误连线（比如把液冷列头柜 RPPA-05B 误接 A 段的线删掉），或对橙色虚线跨页笔误一键点「确认连上」。<br><br>
+            所有改动都会自动记入独立补丁层，哪怕以后底层重跑 CAD 解析也不会丢失。
+          </div>
+        </div>
+      `;
+      openInspector();
+    }
+
+    async function handleEditNodeClick(anchorId) {
+      if (STATE.connectFromNode) {
+        if (STATE.connectFromNode === anchorId) {
+          cancelVisualConnect();
+          return;
+        }
+        const byId = Object.fromEntries(STATE.bundle.topology.nodes.map(n => [n.anchor_id, n]));
+        const u = byId[STATE.connectFromNode], v = byId[anchorId];
+        const fromId = STATE.connectFromNode;
+        STATE.connectFromNode = null;
+        await sendPatch(
+          "add_edge",
+          `E-VISUAL-${Date.now()}`,
+          { from_anchor: fromId, to_anchor: anchorId, directionality: "directed", edge_kind: "human_added" },
+          `在供电图上连线：${u ? u.name : fromId} → ${v ? v.name : anchorId}`
+        );
+        updateCanvasChrome();
+        openNodeEditorInspector(anchorId);
+        return;
+      }
+
+      STATE.selectedEdgeId = null;
+      STATE.selectedNode = anchorId;
+      updateCanvasChrome();
+      renderTopologySVG();
+      openNodeEditorInspector(anchorId);
+    }
+
+    function startVisualConnect(fromAnchorId) {
+      STATE.connectFromNode = fromAnchorId;
+      STATE.selectedEdgeId = null;
+      updateCanvasChrome();
+      renderTopologySVG();
+      showToast("请直接在画布上点击目标下游设备，两点自动连成新供电线（按 Esc 取消）。");
+    }
+
+    function cancelVisualConnect() {
+      STATE.connectFromNode = null;
+      updateCanvasChrome();
+      renderTopologySVG();
+    }
+
+    function openNodeEditorInspector(anchorId) {
+      const n = STATE.bundle.topology.nodes.find(x => x.anchor_id === anchorId);
+      if (!n) return;
+      const sheet = (STATE.bundle.topology.core_sheets || []).find(s => s.sheet_id === n.provenance.sheet_id);
+      const imgSrc = sheet ? "/" + sheet.preview_png : "";
+      const bbox = n.provenance ? n.provenance.bbox_norm_px : null;
+
+      const typeOpts = [
+        ["utility_source", "市电主电源"], ["generator", "柴油发电机"], ["breaker", "断路器开关"],
+        ["tie_breaker", "母联开关"], ["isolator", "隔离开关/旁路"], ["busbar", "母线"],
+        ["transformer", "变压器"], ["ups", "UPS 系统"], ["ats_sts", "ATS/STS 切换"],
+        ["panel", "配电柜/列头柜"], ["load", "末端负载/机柜群"],
+      ].map(([v, l]) => `<option value="${v}" ${n.node_type === v ? 'selected' : ''}>${l}</option>`).join("");
+
+      document.getElementById("insp-title").textContent = `编辑：${n.name}`;
+      document.getElementById("insp-sub").textContent = `锚点 ${n.anchor_id} · 修改将永久写入补丁层`;
+      document.getElementById("insp-body").innerHTML = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn sm primary" style="background:var(--purple);" onclick="startVisualConnect('${n.anchor_id}')">从这里拉一条新连线 →</button>
+          <button class="btn sm" onclick="selectCanvasNodeInTrace('${n.anchor_id}')">切回溯源看路径</button>
+        </div>
+
+        <div class="chain-card">
+          <div class="field" style="margin-top:0;">
+            <label>设备名称</label>
+            <input id="vis-edit-name" type="text" value="${escapeHtml(n.name)}" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field">
+              <label>设备类型</label>
+              <select id="vis-edit-type">${typeOpts}</select>
+            </div>
+            <div class="field">
+              <label>正常态开关</label>
+              <select id="vis-edit-sw">
+                <option value="NA" ${n.switch_state==='NA'?'selected':''}>非开关设备</option>
+                <option value="NC" ${n.switch_state==='NC'?'selected':''}>常闭 (NC · 平时通电)</option>
+                <option value="NO" ${n.switch_state==='NO'?'selected':''}>常开 (NO · 平时断开)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>容量 / 规格</label>
+            <input id="vis-edit-rated" type="text" value="${escapeHtml(n.rated_capacity || '')}" />
+          </div>
+          <div class="field">
+            <label>修改备注</label>
+            <input id="vis-edit-note" type="text" placeholder="例如：对照原图修正名称或开关常态" />
+          </div>
+          <button class="btn sm primary" style="margin-top:10px;width:100%;" onclick="saveVisualNodeEdit('${n.anchor_id}')">保存修改到永久补丁层</button>
+        </div>
+
+        ${imgSrc ? `
+        <div>
+          <div class="cad-mini-bar">
+            <span>对照原图：<strong>${sheet ? sheet.title : ''}</strong></span>
+            <span>点图放大</span>
+          </div>
+          <div class="cad-mini-wrap" onclick='openLightbox("${imgSrc}", "${escapeHtml(n.name)} — 原图对照", ${JSON.stringify(bbox)})'>
+            <img src="${imgSrc}" alt="原图定位" />
+            <div class="cad-loupe-box" style="${bbox ? `display:block;left:${bbox[0]*100}%;top:${bbox[1]*100}%;width:${bbox[2]*100}%;height:${bbox[3]*100}%;` : ''}"></div>
+          </div>
+        </div>` : ""}
+      `;
+      openInspector();
+    }
+
+    async function saveVisualNodeEdit(anchorId) {
+      const payload = {
+        name: document.getElementById("vis-edit-name").value.trim(),
+        node_type: document.getElementById("vis-edit-type").value,
+        switch_state: document.getElementById("vis-edit-sw").value,
+        rated_capacity: document.getElementById("vis-edit-rated").value.trim(),
+      };
+      const note = document.getElementById("vis-edit-note").value.trim() || `在供电图上修改 ${payload.name} 属性`;
+      await sendPatch("update_node", anchorId, payload, note);
+      openNodeEditorInspector(anchorId);
+    }
+
+    function openEdgeEditorInspector(edgeId) {
+      const e = STATE.bundle.topology.edges.find(x => x.edge_id === edgeId);
+      if (!e) return;
+      const byId = Object.fromEntries(STATE.bundle.topology.nodes.map(n => [n.anchor_id, n]));
+      const u = byId[e.from_anchor], v = byId[e.to_anchor];
+      const isAmbig = e.stitch_status === "ambiguous_pending";
+
+      document.getElementById("insp-title").textContent = "编辑连线";
+      document.getElementById("insp-sub").textContent = `${u ? u.name : e.from_anchor} → ${v ? v.name : e.to_anchor}`;
+      document.getElementById("insp-body").innerHTML = `
+        <div class="human-verdict ${isAmbig ? 'warn' : ''}">
+          <div class="v-title">${isAmbig ? '这是一条待人工确认的跨页存疑连线' : '已生效的供电连线'}</div>
+          <div class="v-desc">
+            • <strong>起点</strong>：${escapeHtml(u ? u.name : e.from_anchor)}<br>
+            • <strong>终点</strong>：${escapeHtml(v ? v.name : e.to_anchor)}<br>
+            • <strong>方向</strong>：${e.directionality === 'bidirectional' ? '双向（母联互送）' : '单向馈电（防反送电）'}<br>
+            • <strong>原图标注</strong>：${escapeHtml(e.raw_ref_text || '常规图元连接')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${isAmbig ? `
+            <button class="btn primary" onclick="visualEdgePatch('confirm_stitch','${e.edge_id}','在供电图上确认跨页拼接 ${e.edge_id}')">核对无误，确认连上这条跨页线</button>
+            <button class="btn soft-red" onclick="visualEdgePatch('reject_stitch','${e.edge_id}','在供电图上拒绝该条跨页拼接')">不对，拒绝并断开它</button>
+          ` : `
+            <button class="btn soft-red" onclick="visualEdgePatch('delete_edge','${e.edge_id}','在供电图上删除连线：${escapeHtml(u ? u.name : e.from_anchor)} → ${escapeHtml(v ? v.name : e.to_anchor)}')">删除这条连线（写入永久补丁层）</button>
+          `}
+        </div>
+      `;
+      openInspector();
+    }
+
+    async function visualEdgePatch(op, edgeId, note) {
+      STATE.selectedEdgeId = null;
+      await sendPatch(op, edgeId, {}, note);
+      openEditIntroInspector();
+    }
+
+    function selectCanvasNodeInTrace(anchorId) {
+      STATE.canvasMode = "trace";
+      updateCanvasChrome();
+      selectCanvasNode(anchorId);
     }
 
     async function selectCanvasNode(anchorId) {
+      STATE.canvasMode = "trace";
       STATE.selectedNode = anchorId;
+      STATE.selectedEdgeId = null;
       STATE.outageIds.clear();
       STATE.degradedIds.clear();
-      setActiveDock("trace");
+      updateCanvasChrome();
 
       const node = STATE.bundle.topology.nodes.find(n => n.anchor_id === anchorId);
       const tr = await api(`/api/topology/project-c/trace?anchor=${encodeURIComponent(anchorId)}`);
@@ -1831,100 +2327,18 @@
       showToast(`已将该开关改为${nextState === "NC" ? "常闭" : "常开"}，并记入永久补丁层。`);
     }
 
-    function runDockTrace(btn) {
-      selectCanvasNode("C-S11::LOAD-IT-ROW1");
-    }
-
-    async function runDockFault(btn, failedNodes, openSwitches, closedSwitches, label) {
-      STATE.hlNodes.clear();
-      STATE.hlEdges.clear();
-      STATE.selectedNode = null;
-      toggleCustomPopover(false);
-
-      const sim = await api("/api/topology/project-c/simulate", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ failed_nodes: failedNodes, open_switches: openSwitches, closed_switches: closedSwitches }),
-      });
-      STATE.outageIds = new Set(sim.full_outage_ids);
-      STATE.degradedIds = new Set(sim.redundancy_lost_ids);
-      if (btn && btn.dataset.dock) {
-        setActiveDock(btn.dataset.dock, sim.summary.full_outage_count > 0 ? "danger" : "warn");
-      } else {
-        setActiveDock(null);
-      }
-      renderTopologySVG();
-
-      const outN = sim.summary.full_outage_count;
-      const degN = sim.summary.redundancy_lost_count;
-      const hasLiquidOutage = sim.full_outage_ids.includes("C-S11::LOAD-LIQUID-05");
-      let headline = outN === 0
-        ? `没有设备彻底断电 · ${degN} 处失去冗余`
-        : `${outN} 处会彻底断电 · ${degN} 处降为单路`;
-      let story = outN === 0
-        ? "所有受影响设备都顺利切到了另一路或后备电源上，业务不会中断，但冗余保护已经降级，需要抓紧抢修。"
-        : "标红的设备会直接黑屏停机；标橙的设备靠另一路顶住了，暂时不断电，但已经失去双路保护。";
-      if (hasLiquidOutage) {
-        story += ` <br><br><strong>注意到一个隐藏大坑：</strong>按理说「液冷算力集群 #5」有两路电，但因为 B 路在图纸批注改线时错接到了 A 段，它这次竟然跟着一起断电了。`;
-      }
-
-      document.getElementById("insp-title").textContent = "模拟停电结果";
-      document.getElementById("insp-sub").textContent = label;
-      document.getElementById("insp-body").innerHTML = `
-        <div class="human-verdict ${outN > 0 ? 'bad' : 'warn'}">
-          <div class="v-title">${headline}</div>
-          <div class="v-desc">${story}</div>
-          ${hasLiquidOutage ? `<button class="btn sm soft-red" style="margin-top:10px;" onclick="switchViewByName('review')">去「检查隐患与修正」一键修好它 →</button>` : ""}
-        </div>
-
-        <div>
-          <h4 style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:8px;">彻底断电的设备（${outN} 处）</h4>
-          ${sim.full_outage.length === 0 ? '<p style="font-size:13px;color:var(--green);">无设备彻底断电。</p>' : sim.full_outage.map(x => `
-            <div class="impact-row outage" onclick="selectCanvasNode('${x.anchor_id}')">
-              <strong>${x.name}</strong>
-              <span>${x.reason}</span>
-            </div>
-          `).join("")}
-        </div>
-
-        <div>
-          <h4 style="font-size:13px;font-weight:600;color:var(--orange);margin-bottom:8px;">失去冗余但未断电（${degN} 处）</h4>
-          ${sim.redundancy_lost.length === 0 ? '<p style="font-size:13px;color:var(--ink-tertiary);">无降级设备。</p>' : sim.redundancy_lost.map(x => `
-            <div class="impact-row degraded" onclick="selectCanvasNode('${x.anchor_id}')">
-              <strong>${x.name}</strong>
-              <span>${x.reason}</span>
-            </div>
-          `).join("")}
-        </div>
-      `;
-      openInspector();
-    }
-
-    function runCustomSim() {
-      const failId = document.getElementById("sim-fail-select").value;
-      const failId2 = document.getElementById("sim-fail2-select").value;
-      const closeId = document.getElementById("sim-close-select").value;
-      const isSwType = (t) => ["breaker", "tie_breaker", "isolator", "fuse"].includes(t);
-      const failedNodes = [], openSwitches = [], names = [];
-      for (const fid of [failId, failId2]) {
-        if (!fid) continue;
-        const n = STATE.bundle.topology.nodes.find(x => x.anchor_id === fid);
-        if (!n) continue;
-        names.push(n.name);
-        if (isSwType(n.node_type)) openSwitches.push(fid);
-        else failedNodes.push(fid);
-      }
-      runDockFault(null, failedNodes, openSwitches, closeId ? [closeId] : [], `自定义：${names.join(" + ")}${closeId ? ' + 合上备用开关' : ''}`);
-    }
-
     function clearCanvasMode() {
       STATE.hlNodes.clear();
       STATE.hlEdges.clear();
       STATE.outageIds.clear();
       STATE.degradedIds.clear();
+      STATE.expOpenSwitches.clear();
+      STATE.expClosedSwitches.clear();
+      STATE.expFailedNodes.clear();
       STATE.selectedNode = null;
-      setActiveDock(null);
-      toggleCustomPopover(false);
+      STATE.selectedEdgeId = null;
+      STATE.connectFromNode = null;
+      updateCanvasChrome();
       closeInspector();
       renderTopologySVG();
     }
@@ -2097,22 +2511,32 @@
 
     function renderM1SheetList() {
       const m = STATE.m1Manifest;
+      const q = STATE.m1Query || "";
       const list = m.sheets.filter(sh => {
-        if (STATE.m1Filter === "hd") return Boolean(sh.preview_png);
-        if (STATE.m1Filter === "sld") return sh.selected_for_topology;
-        if (STATE.m1Filter === "review") return sh.human_review_status === "needs_review" || sh.qa_flags.length > 0;
-        if (STATE.m1Filter === "filtered") return !sh.selected_for_topology;
+        if (STATE.m1Filter === "hd" && !sh.preview_png) return false;
+        if (STATE.m1Filter === "sld" && !sh.selected_for_topology) return false;
+        if (STATE.m1Filter === "review" && !(sh.human_review_status === "needs_review" || sh.qa_flags.length > 0)) return false;
+        if (STATE.m1Filter === "filtered" && sh.selected_for_topology) return false;
+        if (q) {
+          const hay = `${sh.index} ${sh.doc_no} ${sh.title} ${sh.category_label}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
+      if (list.length === 0) {
+        document.getElementById("m1-sheet-list").innerHTML = `<p style="font-size:13px;color:var(--ink-tertiary);padding:18px 8px;text-align:center;">没有匹配该筛选或关键词的子图。</p>`;
+        return;
+      }
       document.getElementById("m1-sheet-list").innerHTML = list.map(sh => {
         const needsOk = (sh.detection_method === "orphan_cluster" || sh.human_review_status === "needs_review") && sh.human_review_status !== "human_approved";
+        const isAct = STATE.m1ActiveSheetId === sh.sheet_id;
         return `
-          <div class="sheet-row" onclick="clickM1Sheet('${sh.sheet_id}')">
+          <div class="sheet-row ${isAct ? 'active' : ''}" onclick="clickM1Sheet('${sh.sheet_id}')">
             <div class="sheet-row-left">
-              <div class="sheet-row-title">#${String(sh.index).padStart(2,'0')} ${sh.title}</div>
+              <div class="sheet-row-title">#${String(sh.index).padStart(2,'0')} ${escapeHtml(sh.title)}</div>
               <div class="sheet-row-meta">
-                <span>${sh.doc_no}</span>
-                <span class="tag-soft ${sh.selected_for_topology ? 'blue' : ''}">${sh.category_label}</span>
+                <span>${escapeHtml(sh.doc_no)}</span>
+                <span class="tag-soft ${sh.selected_for_topology ? 'blue' : ''}">${escapeHtml(sh.category_label)}</span>
                 ${sh.detection_method === 'orphan_cluster' ? '<span class="tag-soft orange">无框聚类捞回</span>' : ''}
                 ${sh.human_review_status === 'human_approved' ? '<span class="tag-soft green">已人工确认</span>' : ''}
                 ${sh.preview_png ? '<span class="tag-soft green">可看高清切片</span>' : ''}
@@ -2133,8 +2557,10 @@
     function clickM1Sheet(sheetId) {
       const sh = STATE.m1Manifest.sheets.find(s => s.sheet_id === sheetId);
       if (!sh) return;
+      STATE.m1ActiveSheetId = sheetId;
+      renderM1SheetList();
       if (!sh.preview_png) {
-        showToast("这张子图暂未生成单独切片，右侧可继续切换「配电图」查看已渲染的高清核心图。");
+        showToast("这张子图暂未生成单独切片，可点上方「已出高清图」筛选查看已渲染的高清核心图。");
         return;
       }
       STATE.m1CurrentImg = "/" + sh.preview_png;
@@ -2246,24 +2672,16 @@
         `).join("");
       }
 
-      // Populate editor & custom sim dropdowns
+      // Populate fallback form dropdowns
       const nodes = STATE.bundle.topology.nodes;
-      const opts = nodes.map(n => `<option value="${n.anchor_id}">${n.name}</option>`).join("");
-      ["edit-node-select", "edge-from", "edge-to", "sim-fail-select"].forEach(id => {
+      const opts = nodes.map(n => `<option value="${n.anchor_id}">${escapeHtml(n.name)}</option>`).join("");
+      ["edit-node-select", "edge-from", "edge-to"].forEach(id => {
         const el = document.getElementById(id);
+        if (!el) return;
         const prev = el.value;
         el.innerHTML = opts;
         if (prev) el.value = prev;
       });
-      if (!document.getElementById("sim-fail-select").value) {
-        document.getElementById("sim-fail-select").value = "C-S15::1TR-01A";
-      }
-      const fail2El = document.getElementById("sim-fail2-select");
-      if (fail2El) {
-        const prev2 = fail2El.value;
-        fail2El.innerHTML = `<option value="">不叠加第二处故障</option>` + opts;
-        if (prev2) fail2El.value = prev2;
-      }
       const byAnchor = Object.fromEntries(nodes.map(n => [n.anchor_id, n.name]));
       const delEdgeEl = document.getElementById("edge-delete-select");
       if (delEdgeEl) {
@@ -2272,10 +2690,6 @@
           .map(e => `<option value="${e.edge_id}">${escapeHtml(byAnchor[e.from_anchor] || e.from_anchor)} → ${escapeHtml(byAnchor[e.to_anchor] || e.to_anchor)} (${e.edge_id})</option>`)
           .join("");
       }
-      const noSw = nodes.filter(n => n.switch_state === "NO");
-      document.getElementById("sim-close-select").innerHTML =
-        `<option value="">不合上任何备用开关</option>` +
-        noSw.map(n => `<option value="${n.anchor_id}">顺手合上：${n.name}</option>`).join("");
       fillNodeForm();
     }
 
@@ -2612,9 +3026,10 @@
             </div>
             <div style="font-size:12px;color:var(--ink-tertiary);">锚点：<code>${escapeHtml(p.target_anchor)}</code></div>
             <div class="proposal-rationale">${escapeHtml(p.rationale)}</div>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               ${adopted
-                ? `<button class="btn sm soft-green" disabled>已采纳生效</button>`
+                ? `<button class="btn sm soft-green" disabled>已采纳生效</button>
+                   <button class="btn sm soft-blue" onclick="switchViewByName('canvas')">去供电图看效果 →</button>`
                 : `<button class="btn sm primary" onclick="adoptAgentProposal('${escapeHtml(p.proposal_id)}')">采纳并写入永久补丁层</button>`}
             </div>
           </div>`;
