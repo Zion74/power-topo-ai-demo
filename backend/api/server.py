@@ -15,6 +15,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict
 
+from backend.agent_harness.harness import PROVIDER_PRESETS, PowerTopoAgentHarness
 from backend.power_engine.engine import (
     compute_node_energization,
     run_consistency_checks,
@@ -33,6 +34,7 @@ PATCH_DIR = os.path.join(DATA_DIR, "patches")
 FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 
 STORE = DualLayerTopologyStore(TOPO_DIR, PATCH_DIR)
+HARNESS = PowerTopoAgentHarness(DATA_DIR, STORE)
 
 
 def _json_response(handler: BaseHTTPRequestHandler, payload: Any, status: int = 200) -> None:
@@ -153,6 +155,18 @@ class PowerTopoHandler(BaseHTTPRequestHandler):
                     _json_response(self, res)
                     return
 
+            if path == "/api/agent/presets":
+                _json_response(
+                    self,
+                    {
+                        "providers": PROVIDER_PRESETS,
+                        "default_provider": "gemini",
+                        "default_model": PROVIDER_PRESETS["gemini"]["default_model"],
+                        "has_env_gemini_key": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
+                    },
+                )
+                return
+
             _json_response(self, {"error": f"Route not found: {path}"}, 404)
         except Exception as exc:
             _json_response(self, {"error": str(exc)}, 500)
@@ -236,6 +250,30 @@ class PowerTopoHandler(BaseHTTPRequestHandler):
                     bundle["cleared_count"] = cleared
                     _json_response(self, bundle)
                     return
+
+            if path == "/api/agent/offline-replay":
+                result = HARNESS.run_offline_replay()
+                _json_response(self, result)
+                return
+
+            if path == "/api/agent/run":
+                prompt = (body.get("prompt") or "").strip()
+                if not prompt:
+                    _json_response(self, {"error": "请先输入您想让 AI 排查的问题。"}, 400)
+                    return
+                try:
+                    result = HARNESS.run_live(
+                        user_prompt=prompt,
+                        provider=body.get("provider", "gemini"),
+                        model=body.get("model", "gemini-4-hydrogen"),
+                        api_key=body.get("api_key", ""),
+                        base_url=body.get("base_url", ""),
+                        max_turns=int(body.get("max_turns", 6)),
+                    )
+                    _json_response(self, result)
+                except ValueError as ve:
+                    _json_response(self, {"error": str(ve)}, 400)
+                return
 
             _json_response(self, {"error": f"POST route not found: {path}"}, 404)
         except Exception as exc:

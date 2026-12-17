@@ -17,7 +17,11 @@
    - 自动扫描 5 类缺陷：无源负载、待确认跨图引用/悬空端点、孤立设备/开关单侧异常、不经常开隔离的异常环路、伪双路共源冲突（真实检出液冷列头柜 `LOAD-LIQUID-05` 共源缺陷）。
 4. **模块 4 · 原图对照 Web 工作台与“原始层 + 人工补丁层”增量保留闭环**
    - 采用双层数据架构（`raw_topology.json` + 按稳定业务锚点 `anchor_id` 持久化的 `human_patches.json`）。
-   - 支持界面修改节点/开关常态、增删边、确认/拒绝跨图拼接、加白名单，并提供**“模拟重新解析底层 CAD”**按钮，实时验证重跑解析后所有人工修正 100% 自动重放保留。
+   - 支持界面修改节点/开关常态、增删边、确认/拒绝跨图拼接、加白名单，并提供**“重新解析底层图纸”**按钮，实时验证重跑解析后所有人工修正 100% 自动重放保留。
+5. **扩展亮点 · 透明可控的多模型 BYOK Agent Harness（「AI 探索助手」）**
+   - 摒弃黑盒多智能体框架，自研轻量透明 Agent Harness：用户可自由选择厂商（**Google Gemini 4** / OpenAI / DeepSeek / OpenRouter 或自定义兼容接口）与任意模型（默认 `gemini-4-hydrogen`，通过官方 `google-genai` Interactions API 调用，其余厂商走标准 OpenAI 兼容 Tool-Use）。
+   - 开放 **5 个本地受控确定性工具**：`list_project_sheets`（查拆图清单）、`search_cad_texts`（检索 3 套真图矢量文字与框外批注）、`inspect_sheet_image`（多模态看高清 CAD 切片）、`run_electrical_audit`（调模块 3 物理引擎校验与仿真）、`propose_topology_patch`（**仅限提交候选补丁建议，绝不越权改库**）。
+   - 内置**零 Key 离线回放模式**（实时调用真实本地工具，0 费用即可审阅完整轨迹与一键采纳闭环）、**Token 与预估人民币费用遥测**、以及严格 **BYOK 隐私保护**（Key 仅存浏览器当前会话 `sessionStorage`，不落盘、不入库）。
 
 ---
 
@@ -33,10 +37,10 @@ python app.py
 python app.py --port 8765 --no-browser
 ```
 
-### 运行核心算法与补丁保留单元测试
+### 运行核心算法、补丁保留与 Agent 安全边界单元测试
 
 ```bash
-python tests/test_power_engine_and_patches.py
+python -m unittest discover -s tests -v
 ```
 
 ### （可选）重新运行模块 1 真实 CAD 拆图脚本
@@ -52,17 +56,19 @@ python backend/cad_ingestion/splitter.py
 
 ---
 
-## 三、推荐验收演示路径（3 分钟完整体验）
+## 三、推荐验收演示路径（4 分钟完整体验）
 
-1. **Tab 1（多项目拆图与质检）**：切换 `Project C / B / A`，查看整套自动拆分总览图、质检告警（目录 107 vs 63、B 项 17 张无框图聚类挽救）、单张高清无串图预览，并尝试点击「放行」或勾选解析开关。
-2. **Tab 2（原图对照与故障仿真）**：
-   - 点击 **「溯源：机房2-1 双路IT机柜#1」**：观察蓝色双路高亮路径，右侧自动切换源图并用橙框定位设备；
-   - 点击 **「仿真：1TR-01A 变压器停电」**：观察到真 2N 机柜群 #1/#2 仅**失去冗余（橙色，不断电）**，而存在伪双路共源隐患的液冷集群 #5 竟然**完全停电（红色）**；
-   - 点击 **「仿真：市电1A失电 + 柴发投入」**：验证后备电源切换后精准识别为“失去冗余（仅柴发后备维持）”。
-3. **Tab 3（缺陷自检、人工校对与增量重跑）**：
-   - 依次点击修复 3 项自动检出的缺陷（确认 `接至接至1AH12A` 跨图拼接、一键将 `RPPA-05B` 改接至 `UPS-OUT-B`、将备用柜 `2AH11B` 加入白名单）→ 缺陷清零为 `0 项`；
-   - 回到 Tab 2 再次运行 `1TR-01A` 停电仿真 → 液冷集群 #5 已从“完全停电”变为“失去冗余（不断电）”；
-   - 回到 Tab 3 点击 **「模拟重新解析底层 CAD」** → 底层原始快照刷新，而全部人工补丁自动重放生效、0 冲突、0 丢失。
+1. **Tab 1（看懂供电与试停电 · 默认画布）**：
+   - 点击 **「查电从哪来」** 或直接点选画布中的任意设备：观察流动蓝线路径与右侧磨砂面板的人话解读、原图橙框定位；
+   - 点击 **「试试停 1# 变压器」**：观察真 2N 机柜群 #1/#2 仅**失去冗余（橙色，不断电）**，而存在伪双路共源隐患的液冷集群 #5 会**彻底断电（红色）**；
+   - 点击 **「试试市电断了开柴发」** 或 **「试试合上母联支援」**：验证后备电源切换与母联支援边界。
+2. **Tab 2（整理 CAD 图纸）**：切换 `Project C / B / A`，查看自动拆分总览与质检提醒，点 **「已出高清图」** 筛选直接浏览预渲染的高清核心切片，并体验人工确认放行开关。
+3. **Tab 3（检查隐患与修正）**：
+   - 依次确认修复 3 处隐患 → 隐患清零为 `0 处`；回到 Tab 1 重跑停 1# 变压器，验证液冷集群恢复不断电；
+   - 点击 **「重新解析底层图纸（验证修改还在）」** → 验证人工修正 100% 自动重放保留。
+4. **Tab 4（AI 探索助手 · BYOK Agent Harness）**：
+   - 无需填 Key，直接点击 **「无 Key 离线回放演示」**，查看 AI 依次调用本地 5 个工具查找 `接至接至1AH12A`、`0105 液冷改线批注` 与 `S11` 高清切片的透明轨迹，并体验右侧**「采纳并写入永久补丁层」**人工审批闭环；
+   - 如手头有 Gemini / OpenAI / DeepSeek API Key，选择厂商与模型（默认 `gemini-4-hydrogen`）填入 Key 即可进行真实多轮自主探索。
 
 ---
 
@@ -80,14 +86,17 @@ power-topo-demo/
 │   ├── topology_extractor/extractor.py # 模块 2：5张核心关联图开关/表格解析与跨图拼接
 │   ├── state_store/store.py            # 模块 4：Raw + Anchor-Keyed HumanPatch 双层存储与重放器
 │   ├── power_engine/engine.py          # 模块 3：有向电气溯源、停电/去冗余仿真与 5 类校验内核
+│   ├── agent_harness/harness.py        # 多模型 BYOK Agent Harness（Gemini 4 Interactions API + 5 受控工具 + 离线回放）
 │   └── api/server.py                   # 轻量 HTTP REST API 与静态文件服务
 ├── frontend/
-│   └── index.html                      # 交互式三合一 Web 工作台（SVG 拓扑 + 原图对照 + 校对台）
+│   └── index.html                      # Apple 设计语言交互工作台（流体画布 + 拆图台 + 校对台 + AI 探索助手）
 ├── data/
+│   ├── cad_text_index.json             # 3 套真实 CAD 项目的全量矢量文本与框外批注检索索引
 │   ├── manifests/                      # 3 套真图（A/B/C）预跑拆分清单与质检结果 JSON
 │   ├── renders/                        # 3 套真图自动拆分总览图 + 关键单张高清 CAD 切片 PNG
 │   ├── topology/                       # Project C 原始解析拓扑快照（raw.json）
 │   └── patches/                        # 持久化人工修正补丁文件（patches.json）
 └── tests/
-    └── test_power_engine_and_patches.py # 核心图引擎与重跑保补丁单元测试
+    ├── test_power_engine_and_patches.py # 核心图引擎与重跑保补丁单元测试
+    └── test_agent_harness.py            # Agent 工具、安全边界与离线回放单元测试
 ```

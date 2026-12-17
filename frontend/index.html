@@ -92,7 +92,7 @@
     }
 
     .brand {
-      display: flex; align-items: center; gap: 10px; min-width: 180px;
+      display: flex; align-items: center; gap: 10px; min-width: 140px;
     }
     .brand-icon {
       width: 30px; height: 30px; border-radius: 9px;
@@ -125,7 +125,7 @@
     .seg-btn {
       position: relative; z-index: 2;
       border: none; background: transparent;
-      padding: 6px 18px;
+      padding: 6px 14px;
       border-radius: var(--r-pill);
       font-size: 13.5px; font-weight: 500;
       color: var(--ink-secondary);
@@ -601,10 +601,104 @@
     }
     .field { margin-top: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 500; color: var(--ink-secondary); margin-bottom: 4px; }
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       width: 100%; padding: 8px 11px; border-radius: 10px;
       border: 1px solid var(--hairline-strong); background: #fff; font-size: 13px; color: var(--ink);
+      font-family: inherit;
     }
+
+    /* ==================== VIEW 4: AI 探索助手 (BYOK Agent Harness) ==================== */
+    .agent-config-grid {
+      display: grid; grid-template-columns: 1fr 1.25fr 1.3fr; gap: 12px; align-items: end;
+    }
+    .agent-config-grid input, .agent-config-grid select {
+      height: 36px; min-width: 0; text-overflow: ellipsis;
+    }
+    .key-wrap { position: relative; display: flex; gap: 6px; align-items: center; }
+    .key-wrap input { flex: 1; padding-right: 40px; }
+    .key-eye {
+      position: absolute; right: 6px; border: none; background: transparent;
+      color: var(--ink-tertiary); font-size: 12px; padding: 4px 7px; border-radius: 7px; cursor: pointer;
+    }
+    .key-eye:hover { background: var(--bg-subtle); color: var(--ink); }
+    .privacy-note {
+      font-size: 12px; color: var(--ink-tertiary); margin-top: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .prompt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .prompt-chip {
+      border: 1px solid var(--hairline); background: var(--bg); color: var(--ink-secondary);
+      padding: 6px 13px; border-radius: var(--r-pill); font-size: 12.5px; cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 90ms ease-out;
+    }
+    .prompt-chip:hover { background: var(--accent-soft); border-color: rgba(0,113,227,0.22); color: var(--accent); }
+    .prompt-chip:active { transform: scale(0.97); }
+    .agent-run-bar {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px;
+    }
+    .agent-telemetry {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin: 18px 0 16px; padding: 12px 16px; border-radius: var(--r-md);
+      background: var(--bg-elevated); box-shadow: var(--shadow-sm); font-size: 12.5px; color: var(--ink-secondary);
+    }
+    .tele-pill {
+      padding: 3px 10px; border-radius: var(--r-pill); background: var(--bg);
+      color: var(--ink); font-weight: 500;
+    }
+    .tele-pill.live { background: var(--accent-soft); color: var(--accent); }
+    .tele-pill.offline { background: var(--green-soft); color: var(--green); }
+    .agent-results-grid {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start;
+    }
+    .agent-results-grid > .surface {
+      position: sticky; top: 82px;
+    }
+    .trace-list { display: flex; flex-direction: column; gap: 10px; }
+    .trace-item {
+      background: var(--bg-elevated); border-radius: var(--r-md);
+      padding: 14px 16px; box-shadow: var(--shadow-sm);
+      border-left: 3px solid var(--hairline-strong);
+    }
+    .trace-item.thought { border-left-color: var(--purple); }
+    .trace-item.tool_call { border-left-color: var(--accent); }
+    .trace-item.tool_result { border-left-color: var(--green-bright); }
+    .trace-item.answer {
+      border-left-color: var(--ink); background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+      border: 1px solid rgba(0, 113, 227, 0.16); border-left-width: 4px; border-left-color: var(--accent);
+    }
+    .trace-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px; font-size: 12px; color: var(--ink-tertiary);
+    }
+    .trace-body { font-size: 13.5px; color: var(--ink); line-height: 1.62; overflow-wrap: anywhere; }
+    .trace-code {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      background: var(--bg); font-family: "SF Mono", Consolas, monospace;
+      font-size: 11.5px; color: var(--ink-secondary);
+      overflow-x: auto; max-height: 220px; white-space: pre-wrap; word-break: break-all;
+    }
+    .trace-details { margin-top: 8px; }
+    .trace-details summary {
+      font-size: 12px; color: var(--accent); cursor: pointer; font-weight: 500; user-select: none;
+    }
+    .safety-banner {
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 12px;
+      background: var(--orange-soft); color: var(--orange);
+      font-size: 12.5px; line-height: 1.5;
+    }
+    .proposal-card {
+      background: var(--bg); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+      border: 1px solid var(--hairline);
+    }
+    .proposal-card.adopted { background: var(--green-soft); border-color: rgba(52,199,89,0.28); }
+    .proposal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .proposal-rationale { font-size: 13px; color: var(--ink-secondary); line-height: 1.55; margin: 6px 0 10px; }
+    .agent-spinner {
+      display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* ==================== Fullscreen CAD Lightbox Modal (§12 Dim to focus) ==================== */
     .scrim {
@@ -666,7 +760,8 @@
       :root { --hairline: rgba(0,0,0,0.28); --ink-secondary: #1d1d1f; }
     }
     @media (max-width: 1120px) {
-      .proj-cards, .m1-workspace, .m3-grid { grid-template-columns: 1fr; }
+      .proj-cards, .m1-workspace, .m3-grid, .agent-config-grid, .agent-results-grid { grid-template-columns: 1fr; }
+      .agent-results-grid > .surface { position: static; }
       .inspector { width: calc(100vw - 32px); right: 16px; }
     }
   </style>
@@ -687,6 +782,7 @@
         <button class="seg-btn active" data-view="canvas" role="tab" onclick="switchView('canvas', this)">看懂供电与试停电</button>
         <button class="seg-btn" data-view="sheets" role="tab" onclick="switchView('sheets', this)">整理 CAD 图纸</button>
         <button class="seg-btn" data-view="review" role="tab" onclick="switchView('review', this)">检查隐患与修正</button>
+        <button class="seg-btn" data-view="agent" role="tab" onclick="switchView('agent', this)">AI 探索助手</button>
       </div>
 
       <button class="status-chip" id="top-issue-chip" onclick="switchViewByName('review')" title="查看待处理配电隐患">
@@ -792,6 +888,7 @@
             <h3>拆出来的子图清单</h3>
             <div class="filter-pills" id="m1-filter-pills">
               <button class="fpill active" onclick="setM1Filter('all', this)">全部</button>
+              <button class="fpill" id="fpill-hd" onclick="setM1Filter('hd', this)">已出高清图</button>
               <button class="fpill" onclick="setM1Filter('sld', this)">配电图</button>
               <button class="fpill" onclick="setM1Filter('review', this)">待复核</button>
               <button class="fpill" onclick="setM1Filter('filtered', this)">已过滤</button>
@@ -882,6 +979,109 @@
               </div>
             </div>
           </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: AI 探索助手 (BYOK Agent Harness) ==================== -->
+  <section id="view-agent" class="view">
+    <div class="container">
+      <div class="page-head">
+        <h2>让 AI 带着本地工具，自己去翻 CAD 图纸查隐患</h2>
+        <p>这里不是空聊的大模型对话框，而是一套透明受控的 Agent Harness：模型可以调用 5 个本地工具去搜真实 CAD 矢量文字、看高清切片、跑确定性停电仿真，并把发现整理成候选补丁——但只有您亲手点「采纳」，改动才会真正写入补丁层。</p>
+      </div>
+
+      <!-- BYOK Provider & Model Configuration -->
+      <div class="surface" style="margin-bottom:16px;">
+        <div class="surface-head" style="margin-bottom:10px;">
+          <h3>模型与密钥配置（自带 API Key · BYOK）</h3>
+          <span class="tag-soft blue" id="agent-env-badge">支持 Gemini 4 / OpenAI / DeepSeek / 自定义</span>
+        </div>
+
+        <div class="agent-config-grid">
+          <div class="field" style="margin-top:0;">
+            <label>1. 选择模型厂商</label>
+            <select id="agent-provider" onchange="onAgentProviderChange()"></select>
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label>2. 选择推荐模型（或右侧自定义模型名）</label>
+            <div style="display:flex;gap:6px;">
+              <select id="agent-model-preset" style="flex:1.1;" onchange="onAgentModelPresetChange()"></select>
+              <input id="agent-model-custom" type="text" style="flex:0.9;" placeholder="可手填任意模型 ID" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label>3. 输入您的 API Key（留空可用离线回放演示）</label>
+            <div class="key-wrap">
+              <input id="agent-api-key" type="password" autocomplete="off" placeholder="粘贴 API Key，仅保留在浏览器当前会话" oninput="saveAgentKeyToSession()" />
+              <button class="key-eye" type="button" onclick="toggleApiKeyVisibility()" id="btn-key-eye">显示</button>
+            </div>
+          </div>
+        </div>
+
+        <details style="margin-top:10px;">
+          <summary style="font-size:12.5px;color:var(--ink-secondary);cursor:pointer;user-select:none;">高级选项：自定义代理 Base URL 与最大工具调用轮数</summary>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:8px;">
+            <div class="field" style="margin-top:0;">
+              <label>自定义 Base URL（可选，留空走官方默认地址）</label>
+              <input id="agent-base-url" type="text" placeholder="例如 https://your-proxy.example.com/v1/chat/completions" />
+            </div>
+            <div class="field" style="margin-top:0;">
+              <label>最大探索轮数（防死循环保护）</label>
+              <input id="agent-max-turns" type="number" min="1" max="8" value="6" />
+            </div>
+          </div>
+        </details>
+
+        <div class="privacy-note">
+          <span>隐私承诺：API Key 仅存在当前标签页的 <code>sessionStorage</code>，关闭网页即销毁，绝不写入后端硬盘或代码仓库。</span>
+          <span>内置 5 个受控工具：<code>list_project_sheets</code> · <code>search_cad_texts</code> · <code>inspect_sheet_image</code> · <code>run_electrical_audit</code> · <code>propose_topology_patch</code></span>
+        </div>
+      </div>
+
+      <!-- Prompt & Launch Card -->
+      <div class="surface">
+        <div class="surface-head" style="margin-bottom:10px;">
+          <h3>你想让 AI 帮你排查什么？</h3>
+          <span style="font-size:12px;color:var(--ink-tertiary);">点下方快捷问题直接体验，或自己输入问题</span>
+        </div>
+
+        <div class="prompt-chips">
+          <button class="prompt-chip" type="button" onclick="fillAgentPrompt(this.textContent)">全面体检 Project C，找出所有配电隐患并用 CAD 原图文字作证，顺便给我提交可一键采纳的修复建议</button>
+          <button class="prompt-chip" type="button" onclick="fillAgentPrompt(this.textContent)">如果 1# 变压器（C-S15::1TR-01A）突然故障，哪些机柜会真正黑屏？为什么液冷集群会断电？</button>
+          <button class="prompt-chip" type="button" onclick="fillAgentPrompt(this.textContent)">帮我查一下 project-b 里的「巴拿马」和 project-c 里的「接至接至1AH12A」分别出现在哪张图纸？</button>
+        </div>
+
+        <div class="field" style="margin-top:0;">
+          <textarea id="agent-prompt" rows="2" placeholder="例如：帮我查清 Project C 中跨页引用笔误和液冷机柜伪双路问题，给出原图证据与修正补丁建议"></textarea>
+        </div>
+
+        <div class="agent-run-bar">
+          <button class="btn primary" id="btn-agent-live" onclick="runAgentLive()">运行 AI 实时探索</button>
+          <button class="btn soft-green" id="btn-agent-replay" onclick="runAgentOfflineReplay()">无 Key 离线回放演示（真实跑本地工具 · 0 费用）</button>
+          <span id="agent-run-status" style="font-size:12.5px;color:var(--ink-secondary);"></span>
+        </div>
+      </div>
+
+      <!-- Telemetry Bar (Hidden until first run) -->
+      <div class="agent-telemetry" id="agent-telemetry" style="display:none;"></div>
+
+      <!-- Execution Trace + Human-Approval Proposals -->
+      <div class="agent-results-grid" id="agent-results" style="display:none;">
+        <div>
+          <h3 style="font-size:15px;font-weight:600;color:var(--ink-secondary);margin-bottom:12px;">AI 探索全过程（每一步工具调用透明可查）</h3>
+          <div class="trace-list" id="agent-trace-list"></div>
+        </div>
+        <div class="surface">
+          <div class="surface-head" style="margin-bottom:10px;">
+            <h3>AI 提交的候选修正建议</h3>
+            <span class="tag-soft orange" id="agent-prop-count">0 条待审核</span>
+          </div>
+          <div class="safety-banner">
+            <strong>安全边界保护：</strong>AI 只有「建议权」，没有「改库权」。下方每一条修正都必须经您核对原图依据并点击「采纳」，才会写入永久人工补丁层。
+          </div>
+          <div id="agent-proposal-list"></div>
         </div>
       </div>
     </div>
@@ -1672,6 +1872,9 @@
     function renderM1Detail() {
       const m = STATE.m1Manifest;
       if (!m) return;
+      const hdCount = m.sheets.filter(s => Boolean(s.preview_png)).length;
+      const hdBtn = document.getElementById("fpill-hd");
+      if (hdBtn) hdBtn.textContent = `已出高清图 (${hdCount})`;
       document.getElementById("m1-qa-strip").innerHTML = m.project_qa.map(q => `
         <div class="qa-note ${q.severity}">
           <span class="dot"></span>
@@ -1704,6 +1907,7 @@
     function renderM1SheetList() {
       const m = STATE.m1Manifest;
       const list = m.sheets.filter(sh => {
+        if (STATE.m1Filter === "hd") return Boolean(sh.preview_png);
         if (STATE.m1Filter === "sld") return sh.selected_for_topology;
         if (STATE.m1Filter === "review") return sh.human_review_status === "needs_review" || sh.qa_flags.length > 0;
         if (STATE.m1Filter === "filtered") return !sh.selected_for_topology;
@@ -1720,7 +1924,7 @@
                 <span class="tag-soft ${sh.selected_for_topology ? 'blue' : ''}">${sh.category_label}</span>
                 ${sh.detection_method === 'orphan_cluster' ? '<span class="tag-soft orange">无框聚类捞回</span>' : ''}
                 ${sh.human_review_status === 'human_approved' ? '<span class="tag-soft green">已人工确认</span>' : ''}
-                ${sh.preview_png ? '<span class="tag-soft">可看高清切片</span>' : ''}
+                ${sh.preview_png ? '<span class="tag-soft green">可看高清切片</span>' : ''}
               </div>
             </div>
             <div class="sheet-row-right" onclick="event.stopPropagation()">
@@ -1963,6 +2167,270 @@
     }
 
     // =========================================================================
+    // VIEW 4: AI 探索助手 (BYOK Multi-Provider Agent Harness)
+    // =========================================================================
+    const AGENT_STATE = {
+      presets: null,
+      lastRun: null,
+      adoptedIds: new Set(),
+      running: false,
+    };
+
+    const OP_HUMAN_LABELS = {
+      confirm_stitch: "确认跨页拼接",
+      reject_stitch: "拒绝跨页拼接",
+      set_switch_state: "调整开关常态",
+      delete_edge: "断开错误连线",
+      add_edge: "补齐正确连线",
+      whitelist_issue: "确认加入白名单",
+      update_node: "修正设备属性",
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatAgentProse(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code style='background:var(--bg);padding:1px 5px;border-radius:5px;font-size:12px;'>$1</code>")
+        .replace(/\n/g, "<br>");
+    }
+
+    async function initAgentView() {
+      try {
+        const data = await api("/api/agent/presets");
+        AGENT_STATE.presets = data;
+        const pSel = document.getElementById("agent-provider");
+        pSel.innerHTML = Object.entries(data.providers)
+          .map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`)
+          .join("");
+        pSel.value = data.default_provider || "gemini";
+        onAgentProviderChange();
+
+        if (data.has_env_gemini_key) {
+          document.getElementById("agent-env-badge").textContent = "已检测到本机 GEMINI_API_KEY 环境变量（可留空直连）";
+        }
+        const savedKey = sessionStorage.getItem("powertopo_byok_key");
+        if (savedKey) document.getElementById("agent-api-key").value = savedKey;
+        document.getElementById("agent-prompt").value =
+          "全面体检 Project C，找出所有配电隐患并用 CAD 原图文字作证，顺便给我提交可一键采纳的修复建议";
+      } catch (e) {
+        console.warn("Failed to load agent presets:", e);
+      }
+    }
+
+    function onAgentProviderChange() {
+      if (!AGENT_STATE.presets) return;
+      const pid = document.getElementById("agent-provider").value;
+      const preset = AGENT_STATE.presets.providers[pid];
+      if (!preset) return;
+      const mSel = document.getElementById("agent-model-preset");
+      mSel.innerHTML = preset.models
+        .map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`)
+        .join("");
+      mSel.value = preset.default_model;
+      document.getElementById("agent-model-custom").value = preset.default_model;
+    }
+
+    function onAgentModelPresetChange() {
+      document.getElementById("agent-model-custom").value = document.getElementById("agent-model-preset").value;
+    }
+
+    function saveAgentKeyToSession() {
+      const k = document.getElementById("agent-api-key").value;
+      if (k) sessionStorage.setItem("powertopo_byok_key", k);
+      else sessionStorage.removeItem("powertopo_byok_key");
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById("agent-api-key");
+      const btn = document.getElementById("btn-key-eye");
+      if (inp.type === "password") { inp.type = "text"; btn.textContent = "隐藏"; }
+      else { inp.type = "password"; btn.textContent = "显示"; }
+    }
+
+    function fillAgentPrompt(text) {
+      const ta = document.getElementById("agent-prompt");
+      ta.value = text.trim();
+      ta.focus();
+    }
+
+    function setAgentBusy(busy, msg = "") {
+      AGENT_STATE.running = busy;
+      const bLive = document.getElementById("btn-agent-live");
+      const bRep = document.getElementById("btn-agent-replay");
+      bLive.disabled = busy;
+      bRep.disabled = busy;
+      bLive.innerHTML = busy ? '<span class="agent-spinner"></span> 正在探索…' : '运行 AI 实时探索';
+      document.getElementById("agent-run-status").textContent = msg;
+    }
+
+    async function runAgentLive() {
+      if (AGENT_STATE.running) return;
+      const prompt = document.getElementById("agent-prompt").value.trim();
+      if (!prompt) { showToast("请先输入您想排查的问题"); return; }
+      const provider = document.getElementById("agent-provider").value;
+      const model = document.getElementById("agent-model-custom").value.trim() || document.getElementById("agent-model-preset").value;
+      const apiKey = document.getElementById("agent-api-key").value.trim();
+      const baseUrl = document.getElementById("agent-base-url").value.trim();
+      const maxTurns = parseInt(document.getElementById("agent-max-turns").value || "6", 10);
+
+      setAgentBusy(true, `正在连接 ${model} 并执行多轮本地工具探索…`);
+      try {
+        const res = await api("/api/agent/run", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ prompt, provider, model, api_key: apiKey, base_url: baseUrl, max_turns: maxTurns }),
+        });
+        AGENT_STATE.lastRun = res;
+        AGENT_STATE.adoptedIds.clear();
+        renderAgentOutput(res);
+        showToast(`AI 探索完成，共提出 ${res.proposals.length} 条候选建议。`);
+      } catch (err) {
+        showToast(err.message);
+        document.getElementById("agent-run-status").textContent = err.message;
+      } finally {
+        setAgentBusy(false, document.getElementById("agent-run-status").textContent.startsWith("正在连接") ? "" : document.getElementById("agent-run-status").textContent);
+      }
+    }
+
+    async function runAgentOfflineReplay() {
+      if (AGENT_STATE.running) return;
+      setAgentBusy(true, "正在实时调用 5 个本地 CAD 与电气引擎工具…");
+      try {
+        const res = await api("/api/agent/offline-replay", { method: "POST", headers: {"Content-Type": "application/json"}, body: "{}" });
+        AGENT_STATE.lastRun = res;
+        AGENT_STATE.adoptedIds.clear();
+        renderAgentOutput(res);
+        showToast(`离线回放完成（真实调用了本地工具），生成 ${res.proposals.length} 条候选建议。`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setAgentBusy(false, "");
+      }
+    }
+
+    function renderAgentOutput(res) {
+      const tele = document.getElementById("agent-telemetry");
+      tele.style.display = "flex";
+      const isLive = res.mode === "live";
+      const u = res.usage || {};
+      tele.innerHTML = `
+        <span class="tele-pill ${isLive ? 'live' : 'offline'}">${isLive ? '实连大模型 BYOK' : '零 Key 离线回放'}</span>
+        <span class="tele-pill">模型：${escapeHtml(res.model)}</span>
+        <span class="tele-pill">通道：${escapeHtml(res.transport)}</span>
+        <span class="tele-pill">耗时：${res.elapsed_sec}s</span>
+        <span class="tele-pill">Token：${(u.total_tokens || 0).toLocaleString()} (入 ${u.input_tokens || 0} / 出 ${u.output_tokens || 0})</span>
+        <span class="tele-pill">预估费用：¥${(u.est_cost_cny || 0).toFixed(4)}</span>
+      `;
+
+      document.getElementById("agent-results").style.display = "grid";
+
+      // Trace timeline
+      const tl = document.getElementById("agent-trace-list");
+      tl.innerHTML = (res.trace || []).map((st, idx) => {
+        if (st.kind === "thought") {
+          return `
+            <div class="trace-item thought">
+              <div class="trace-meta"><strong>第 ${st.turn} 轮 · AI 推理思路</strong><span>思考</span></div>
+              <div class="trace-body">${formatAgentProse(st.text)}</div>
+            </div>`;
+        }
+        if (st.kind === "tool_call") {
+          return `
+            <div class="trace-item tool_call">
+              <div class="trace-meta"><strong>第 ${st.turn} 轮 · 调用本地工具 <code>${escapeHtml(st.tool)}</code></strong><span>Tool Call</span></div>
+              <pre class="trace-code">${escapeHtml(JSON.stringify(st.args || {}, null, 2))}</pre>
+            </div>`;
+        }
+        if (st.kind === "tool_result") {
+          const previewUrl = st.raw && st.raw.preview_url ? st.raw.preview_url : "";
+          const imgHtml = previewUrl
+            ? `<div class="cad-mini-wrap" style="margin-top:8px;max-width:340px;" onclick='openLightbox("${escapeHtml(previewUrl)}", "${escapeHtml(st.raw.sheet_id || '')} 高清原图")'><img src="${escapeHtml(previewUrl)}" alt="CAD 切片" /></div>`
+            : "";
+          return `
+            <div class="trace-item tool_result">
+              <div class="trace-meta"><strong>工具返回 · <code>${escapeHtml(st.tool)}</code></strong><span>真实本地数据</span></div>
+              <div class="trace-body">${escapeHtml(st.summary || "")}</div>
+              ${imgHtml}
+              <details class="trace-details">
+                <summary>查看工具返回的原始 JSON 数据</summary>
+                <pre class="trace-code">${escapeHtml(JSON.stringify(st.raw || {}, null, 2))}</pre>
+              </details>
+            </div>`;
+        }
+        return `
+          <div class="trace-item answer">
+            <div class="trace-meta"><strong>最终分析结论</strong><span>已完成</span></div>
+            <div class="trace-body">${formatAgentProse(st.text || res.final_answer || "")}</div>
+          </div>`;
+      }).join("");
+
+      renderAgentProposals();
+    }
+
+    function renderAgentProposals() {
+      const props = (AGENT_STATE.lastRun && AGENT_STATE.lastRun.proposals) || [];
+      const pendingCount = props.filter(p => !AGENT_STATE.adoptedIds.has(p.proposal_id)).length;
+      document.getElementById("agent-prop-count").textContent =
+        props.length === 0 ? "无待改项" : (pendingCount === 0 ? "已全部采纳" : `${pendingCount} 条待审核`);
+
+      const wrap = document.getElementById("agent-proposal-list");
+      if (props.length === 0) {
+        wrap.innerHTML = `<p style="font-size:13px;color:var(--ink-tertiary);padding:8px 0;">本次探索未提交新的改图补丁（当前拓扑可能已无待修隐患，或仅执行了查询与仿真）。</p>`;
+        return;
+      }
+
+      wrap.innerHTML = props.map(p => {
+        const adopted = AGENT_STATE.adoptedIds.has(p.proposal_id);
+        const opLabel = OP_HUMAN_LABELS[p.op] || p.op;
+        return `
+          <div class="proposal-card ${adopted ? 'adopted' : ''}">
+            <div class="proposal-head">
+              <strong style="font-size:13.5px;">${escapeHtml(p.proposal_id)} · ${escapeHtml(opLabel)}</strong>
+              <span class="tag-soft ${adopted ? 'green' : 'blue'}">${adopted ? '已写入补丁层' : '待您确认'}</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-tertiary);">锚点：<code>${escapeHtml(p.target_anchor)}</code></div>
+            <div class="proposal-rationale">${escapeHtml(p.rationale)}</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${adopted
+                ? `<button class="btn sm soft-green" disabled>已采纳生效</button>`
+                : `<button class="btn sm primary" onclick="adoptAgentProposal('${escapeHtml(p.proposal_id)}')">采纳并写入永久补丁层</button>`}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function adoptAgentProposal(propId) {
+      const props = (AGENT_STATE.lastRun && AGENT_STATE.lastRun.proposals) || [];
+      const p = props.find(x => x.proposal_id === propId);
+      if (!p) return;
+      STATE.bundle = await api("/api/topology/project-c/patches", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          op: p.op,
+          target_anchor: p.target_anchor,
+          payload: p.payload || {},
+          operator: "engineer_via_agent",
+          note: `[采纳 AI 建议 ${p.proposal_id}] ${p.rationale}`,
+        }),
+      });
+      AGENT_STATE.adoptedIds.add(propId);
+      refreshGlobalStatus();
+      renderTopologySVG();
+      renderReviewView();
+      renderAgentProposals();
+      showToast(`已采纳 ${propId} 并写入永久补丁层，全站拓扑与隐患数已同步刷新。`);
+    }
+
+    // =========================================================================
     // Boot
     // =========================================================================
     window.addEventListener("resize", () => {
@@ -1978,6 +2446,7 @@
       resetCamera(true);
       moveSegThumb(document.querySelector(".seg-btn.active"), true);
       await loadModule1();
+      await initAgentView();
       // Gently highlight default trace after first paint so the canvas immediately tells a clear story
       setTimeout(() => selectCanvasNode("C-S11::LOAD-IT-ROW1"), 180);
     })();

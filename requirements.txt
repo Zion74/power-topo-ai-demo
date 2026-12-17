@@ -1,5 +1,9 @@
-# Required ONLY if re-running Module 1 CAD (.dxf) ingestion & rendering from scratch.
-# Running the interactive Web Workbench (`python app.py`) and unit tests requires ZERO third-party packages (Python 3.10+ stdlib only).
+# Optional dependencies:
+# 1. Core Web Workbench (`python app.py`), offline Agent Replay, and unit tests run on Python 3.10+ stdlib only (ZERO third-party deps required).
+# 2. Live Google Gemini 4 Agent Harness (official Interactions API):
+google-genai>=3.10.0
+
+# 3. Re-running Module 1 CAD (.dxf) ingestion & rendering from scratch:
 ezdxf>=1.3.0
 matplotlib>=3.8.0
 Pillow>=10.0.0
