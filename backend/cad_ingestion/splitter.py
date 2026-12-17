@@ -491,6 +491,7 @@ def ingest_project(
     out_render_dir: str,
     render_sheet_indices: Optional[List[int]] = None,
     render_first_n_sld: int = 4,
+    text_index_path: Optional[str] = None,
 ) -> Dict[str, Any]:
     os.makedirs(out_manifest_dir, exist_ok=True)
     proj_render_dir = os.path.join(out_render_dir, project_id)
@@ -572,6 +573,41 @@ def ingest_project(
     for cl in rescued_clusters:
         x0, y0, x1, y1 = cl["bbox"]
         kept_frames.append((x0, y0, x1, y1, 0, cl["source"], "orphan_cluster"))
+
+    # Step 3b: Adaptive-scale fallback for unfamiliar drawing units (e.g., 1:1 mm, meters, or single-sheet DXF)
+    adaptive_fallback_used = False
+    if not kept_frames:
+        xs_fb = [t["x"] for t in texts]
+        ys_fb = [t["y"] for t in texts]
+        if not xs_fb:
+            for e in msp:
+                if e.dxftype() == "LINE":
+                    xs_fb.extend([e.dxf.start.x, e.dxf.end.x])
+                    ys_fb.extend([e.dxf.start.y, e.dxf.end.y])
+        if xs_fb and ys_fb:
+            span_x = max(10.0, max(xs_fb) - min(xs_fb))
+            span_y = max(10.0, max(ys_fb) - min(ys_fb))
+            # Retry adaptive clustering first if there are multiple dispersed diagrams in non-mm units
+            ad_clusters, ad_stray = cluster_orphan_texts(
+                texts,
+                cell_size=max(50.0, max(span_x, span_y) * 0.08),
+                min_texts=min(15, max(3, len(texts) // 4)),
+                min_width=max(20.0, span_x * 0.06),
+                min_height=max(20.0, span_y * 0.06),
+            )
+            if ad_clusters:
+                for cl in ad_clusters:
+                    x0, y0, x1, y1 = cl["bbox"]
+                    kept_frames.append((x0, y0, x1, y1, 0, "ADAPTIVE_CLUSTER", "orphan_cluster"))
+                stray_annotations = ad_stray
+                rescued_clusters = ad_clusters
+                adaptive_fallback_used = True
+            else:
+                pad_x = max(5.0, span_x * 0.04)
+                pad_y = max(5.0, span_y * 0.04)
+                kept_frames.append((min(xs_fb) - pad_x, min(ys_fb) - pad_y, max(xs_fb) + pad_x, max(ys_fb) + pad_y, 0, "FULL_EXTENTS", "orphan_cluster"))
+                stray_annotations = []
+                adaptive_fallback_used = True
 
     # Reading-order sort: top-to-bottom row bands, left-to-right
     kept_frames.sort(key=lambda r: (-round(r[1] / 30000.0), r[0]))
@@ -661,6 +697,12 @@ def ingest_project(
             "code": "CATALOG_COUNT_MISMATCH",
             "message": f"图纸目录页共列出 {len(catalog_listed_numbers)} 个图号，当前 CAD 文件实拆 {len(sheets)} 张子图（可能存在分册未放入或目录未更新），建议人工核对缺失图纸。",
         })
+    if adaptive_fallback_used:
+        project_qa.append({
+            "severity": "warning",
+            "code": "ADAPTIVE_UNIT_FALLBACK",
+            "message": "该图纸未采用常见 1:100 毫米标准图框比例，系统已自动启用自适应比例聚类/全图兜底拆分，请人工确认切图边界。",
+        })
 
     # Step 6: Render Overview PNG + Selected Single-Sheet High-Res PNGs
     overview_rel = f"renders/{project_id}/overview.png"
@@ -707,6 +749,36 @@ def ingest_project(
     out_json = os.path.join(out_manifest_dir, f"{project_id}.json")
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+    # Optionally sync vector text index so Agent Harness can immediately search newly imported projects
+    if text_index_path:
+        try:
+            idx_data: Dict[str, Any] = {}
+            if os.path.exists(text_index_path):
+                with open(text_index_path, "r", encoding="utf-8") as tf:
+                    idx_data = json.load(tf)
+            proj_buckets: Dict[str, Any] = {}
+            for sh in sheets:
+                x0, y0, x1, y1 = sh["bbox_cad"]
+                ft = [t["text"] for t in texts if x0 - 400 <= t["x"] <= x1 + 400 and y0 - 400 <= t["y"] <= y1 + 400]
+                proj_buckets[sh["sheet_id"]] = {
+                    "title": sh["title"],
+                    "doc_no": sh["doc_no"],
+                    "category": sh["category_label"],
+                    "unique_texts": list(dict.fromkeys(ft))[:260],
+                }
+            if stray_annotations:
+                proj_buckets["_ORPHAN_ANNOTATIONS"] = {
+                    "title": "图框外游离批注/审图修改说明",
+                    "doc_no": "ORPHAN",
+                    "category": "框外批注",
+                    "unique_texts": list(dict.fromkeys(a["text"] for a in stray_annotations))[:120],
+                }
+            idx_data[project_id] = proj_buckets
+            with open(text_index_path, "w", encoding="utf-8") as tf:
+                json.dump(idx_data, tf, ensure_ascii=False)
+        except Exception:
+            pass
 
     return manifest
 

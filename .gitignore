@@ -4,7 +4,8 @@ __pycache__/
 venv/
 .DS_Store
 Thumbs.db
-# Keep raw customer CAD binaries out of git history (manifests, renders, topology JSON are included)
+# Keep raw customer CAD binaries and local uploads out of git history (manifests, renders, topology JSON are included)
 samples/
+data/uploads/
 *.dwg
 *.dxf

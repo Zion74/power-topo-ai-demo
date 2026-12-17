@@ -216,9 +216,43 @@
       font-size: 15px; color: var(--ink-secondary); margin-top: 6px; max-width: 780px;
     }
 
-    /* ==================== VIEW 1: 整理图纸 ==================== */
+    /* ==================== VIEW 1: 导入与拆图 ==================== */
+    .import-dropzone {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+      padding: 16px 20px; margin-bottom: 18px;
+      border-radius: var(--r-lg);
+      background: var(--glass-sheet);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1.5px dashed rgba(0, 113, 227, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+    .import-dropzone:hover {
+      border-color: rgba(0, 113, 227, 0.55);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow-md);
+    }
+    .import-dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(0, 113, 227, 0.06);
+      transform: scale(1.006);
+      box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.12), var(--shadow-md);
+    }
+    .import-dropzone.busy { pointer-events: none; opacity: 0.92; border-style: solid; border-color: rgba(0, 113, 227, 0.35); }
+    .import-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+    .import-icon {
+      width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center;
+    }
+    .import-left h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+    .import-left p { font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px; }
+    .import-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
     .proj-cards {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; margin-bottom: 20px;
     }
     .proj-card {
       background: var(--bg-elevated);
@@ -779,8 +813,8 @@
 
       <div class="segmented" id="segmented-nav" role="tablist">
         <div class="seg-thumb" id="seg-thumb"></div>
-        <button class="seg-btn active" data-view="canvas" role="tab" onclick="switchView('canvas', this)">看懂供电与试停电</button>
-        <button class="seg-btn" data-view="sheets" role="tab" onclick="switchView('sheets', this)">整理 CAD 图纸</button>
+        <button class="seg-btn active" data-view="sheets" role="tab" onclick="switchView('sheets', this)">导入与拆图</button>
+        <button class="seg-btn" data-view="canvas" role="tab" onclick="switchView('canvas', this)">供电溯源与试停电</button>
         <button class="seg-btn" data-view="review" role="tab" onclick="switchView('review', this)">检查隐患与修正</button>
         <button class="seg-btn" data-view="agent" role="tab" onclick="switchView('agent', this)">AI 探索助手</button>
       </div>
@@ -792,8 +826,8 @@
     </nav>
   </div>
 
-  <!-- ==================== VIEW 1 (DEFAULT): 看懂供电与试停电 ==================== -->
-  <section id="view-canvas" class="view active">
+  <!-- ==================== VIEW 2: 供电溯源与试停电 ==================== -->
+  <section id="view-canvas" class="view">
     <div class="canvas-grid-bg"></div>
     <div class="canvas-viewport" id="canvas-viewport">
       <div class="canvas-world" id="canvas-world">
@@ -854,12 +888,33 @@
     </aside>
   </section>
 
-  <!-- ==================== VIEW 2: 整理 CAD 图纸 ==================== -->
-  <section id="view-sheets" class="view">
+  <!-- ==================== VIEW 1 (DEFAULT): 导入与拆图 ==================== -->
+  <section id="view-sheets" class="view active">
     <div class="container">
-      <div class="page-head">
-        <h2>先帮您把杂乱的 CAD 文件拆干净</h2>
-        <p>设计院交来的图纸往往几十张挤在一起，还混着目录、大样图、重复打印框甚至没画图框的散图。您可以切换下面三套真实工程图纸，看看系统如何自动拆分、过滤并提醒可疑异常。</p>
+      <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <h2>导入 CAD 图纸，先帮您把杂乱文件拆干净</h2>
+          <p>设计院交来的图纸往往几十张挤在一起，还混着目录、大样图、重复打印框甚至没画图框的散图。您可以直接拖入一套新的 CAD 文件现场拆图，或切换下方三套预置真图查看拆分与质检结果。</p>
+        </div>
+        <button class="btn soft-blue" onclick="switchViewByName('canvas')">下一步：看 Project C 供电溯源与试停电 →</button>
+      </div>
+
+      <!-- Live CAD Dropzone (Scenario 1: New Unfamiliar CAD Project Import) -->
+      <div class="import-dropzone" id="cad-dropzone" onclick="document.getElementById('cad-file-input').click()">
+        <input id="cad-file-input" type="file" accept=".dxf,.dwg" style="display:none;" onchange="handleCadFileSelect(this.files)" />
+        <div class="import-left">
+          <div class="import-icon" id="cad-import-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div>
+            <h3 id="cad-import-title">拖入新的 CAD 图纸（.dxf / .dwg），或点击选择文件现场拆图</h3>
+            <p id="cad-import-sub">系统将实时执行多策略图框识别、重叠去重、无框聚类挽救、配电图分类与质检告警，并自动生成总览图与高清切片。</p>
+          </div>
+        </div>
+        <div class="import-right" onclick="event.stopPropagation()">
+          <span class="tag-soft" id="cad-format-badge">支持 .dxf / .dwg</span>
+          <button class="btn primary sm" id="btn-cad-upload" type="button" onclick="document.getElementById('cad-file-input').click()">选择 CAD 文件</button>
+        </div>
       </div>
 
       <div class="proj-cards" id="m1-proj-cards"></div>
@@ -1226,8 +1281,10 @@
     // App State
     // =========================================================================
     const STATE = {
-      view: "canvas",
+      view: "sheets",
+      canvasInitialized: false,
       projects: [],
+      supportsDwg: false,
       m1ProjId: "project-c",
       m1Filter: "all",
       m1Manifest: null,
@@ -1287,7 +1344,13 @@
       document.getElementById("view-" + viewName).classList.add("active");
       toggleCustomPopover(false);
       window.scrollTo({ top: 0, behavior: "instant" });
-      if (viewName === "canvas") resetCamera();
+      if (viewName === "canvas") {
+        resetCamera(!STATE.canvasInitialized);
+        if (!STATE.canvasInitialized) {
+          STATE.canvasInitialized = true;
+          setTimeout(() => selectCanvasNode("C-S11::LOAD-IT-ROW1"), 120);
+        }
+      }
     }
 
     function switchViewByName(viewName) {
@@ -1841,17 +1904,33 @@
     async function loadModule1() {
       const data = await api("/api/projects");
       STATE.projects = data.projects;
+      STATE.supportsDwg = Boolean(data.supports_dwg);
+      const fmtBadge = document.getElementById("cad-format-badge");
+      if (fmtBadge) {
+        fmtBadge.textContent = STATE.supportsDwg ? "已就绪：.dxf / .dwg 直传" : "已就绪：.dxf 直传";
+        fmtBadge.className = "tag-soft " + (STATE.supportsDwg ? "green" : "blue");
+      }
+      if (!STATE.projects.some(p => p.project_id === STATE.m1ProjId) && STATE.projects.length > 0) {
+        STATE.m1ProjId = STATE.projects[0].project_id;
+      }
       const wrap = document.getElementById("m1-proj-cards");
       wrap.innerHTML = STATE.projects.map(p => {
-        const info = PROJ_HUMAN_COPY[p.project_id] || { tag: "工程样本", short: p.project_label, desc: "" };
+        const info = PROJ_HUMAN_COPY[p.project_id] || {
+          tag: "现场新导入 CAD",
+          short: p.project_label || p.source_file,
+          desc: `源文件：${p.source_file} · 共 ${p.stats.total_entities.toLocaleString()} 图元、${p.stats.total_texts.toLocaleString()} 条矢量文本，已完成自动拆图与质检。`,
+        };
+        const delBtn = p.is_custom
+          ? `<span class="tag-soft" style="cursor:pointer;color:var(--red);background:var(--red-soft);" onclick="event.stopPropagation(); deleteCustomProject('${p.project_id}')">移除</span>`
+          : `<span style="font-size:12px;color:var(--ink-tertiary);">${p.project_id}</span>`;
         return `
           <button class="proj-card ${p.project_id === STATE.m1ProjId ? 'active' : ''}" onclick="selectM1Project('${p.project_id}')">
             <div class="proj-card-top">
-              <span class="proj-tag">${info.tag}</span>
-              <span style="font-size:12px;color:var(--ink-tertiary);">${p.project_id}</span>
+              <span class="proj-tag">${escapeHtml(info.tag)}</span>
+              ${delBtn}
             </div>
-            <h3>${info.short}</h3>
-            <p class="desc">${info.desc}</p>
+            <h3>${escapeHtml(info.short)}</h3>
+            <p class="desc">${escapeHtml(info.desc)}</p>
             <div class="nums">
               <div><strong>${p.stats.total_sheets}</strong><span>实拆子图</span></div>
               <div><strong style="color:var(--accent);">${p.stats.power_sld_count}</strong><span>配电系统图</span></div>
@@ -1862,6 +1941,81 @@
       }).join("");
       STATE.m1Manifest = await api(`/api/projects/${STATE.m1ProjId}/manifest`);
       renderM1Detail();
+    }
+
+    function initCadDropzone() {
+      const dz = document.getElementById("cad-dropzone");
+      if (!dz) return;
+      ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, (e) => {
+        e.preventDefault(); e.stopPropagation();
+        dz.classList.add("dragover");
+      }));
+      ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, (e) => {
+        e.preventDefault(); e.stopPropagation();
+        dz.classList.remove("dragover");
+      }));
+      dz.addEventListener("drop", (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) handleCadFileSelect(files);
+      });
+    }
+
+    async function handleCadFileSelect(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const file = fileList[0];
+      const inputEl = document.getElementById("cad-file-input");
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (ext !== "dxf" && ext !== "dwg") {
+        showToast("请上传 AutoCAD .dxf 或 .dwg 图纸文件。");
+        inputEl.value = "";
+        return;
+      }
+
+      const dz = document.getElementById("cad-dropzone");
+      const titleEl = document.getElementById("cad-import-title");
+      const subEl = document.getElementById("cad-import-sub");
+      const btnEl = document.getElementById("btn-cad-upload");
+      const tStart = performance.now();
+
+      dz.classList.add("busy");
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<span class="agent-spinner"></span> 正在拆图…';
+      titleEl.textContent = `正在解析「${file.name}」…`;
+      const timer = setInterval(() => {
+        const sec = ((performance.now() - tStart) / 1000).toFixed(1);
+        subEl.textContent = `正在读取 CAD 矢量图元、多策略识别图框与无框聚类，并渲染总览图与高清切片（已用 ${sec}s）…`;
+      }, 200);
+
+      try {
+        const url = `/api/projects/import?filename=${encodeURIComponent(file.name)}`;
+        const res = await api(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/octet-stream" },
+          body: file,
+        });
+        STATE.m1ProjId = res.project_id;
+        STATE.m1Filter = "all";
+        document.querySelectorAll(".fpill").forEach((b, i) => b.classList.toggle("active", i === 0));
+        await loadModule1();
+        showToast(`导入成功！共拆出 ${res.manifest.stats.total_sheets} 张子图（配电图 ${res.manifest.stats.power_sld_count} 张），耗时 ${res.elapsed_sec}s。`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        clearInterval(timer);
+        dz.classList.remove("busy");
+        btnEl.disabled = false;
+        btnEl.textContent = "选择 CAD 文件";
+        titleEl.textContent = "拖入新的 CAD 图纸（.dxf / .dwg），或点击选择文件现场拆图";
+        subEl.textContent = "系统将实时执行多策略图框识别、重叠去重、无框聚类挽救、配电图分类与质检告警，并自动生成总览图与高清切片。";
+        inputEl.value = "";
+      }
+    }
+
+    async function deleteCustomProject(pid) {
+      await api(`/api/projects/${pid}`, { method: "DELETE" });
+      if (STATE.m1ProjId === pid) STATE.m1ProjId = "project-c";
+      await loadModule1();
+      showToast("已移除该临时导入项目。");
     }
 
     async function selectM1Project(pid) {
@@ -2439,16 +2593,14 @@
 
     (async function boot() {
       initCanvasGestures();
+      initCadDropzone();
       STATE.bundle = await api("/api/topology/project-c");
       refreshGlobalStatus();
       renderTopologySVG();
       renderReviewView();
-      resetCamera(true);
       moveSegThumb(document.querySelector(".seg-btn.active"), true);
       await loadModule1();
       await initAgentView();
-      // Gently highlight default trace after first paint so the canvas immediately tells a clear story
-      setTimeout(() => selectCanvasNode("C-S11::LOAD-IT-ROW1"), 180);
     })();
   </script>
 </body>

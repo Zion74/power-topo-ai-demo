@@ -102,11 +102,11 @@ TOOL_SCHEMAS_OPENAI: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "list_project_sheets",
-            "description": "查询指定 CAD 项目（project-a / project-b / project-c）的拆分总览、质检告警和子图清单。",
+            "description": "查询指定 CAD 项目（内置 project-a / project-b / project-c 或用户新导入的项目 ID）的拆分总览、质检告警和子图清单。",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "project_id": {"type": "string", "enum": ["project-a", "project-b", "project-c"]},
+                    "project_id": {"type": "string", "description": "项目 ID，例如 project-c、project-b、project-a 或用户新导入的项目 ID"},
                     "keyword": {"type": "string", "description": "可选：按图名/图号/类别关键词过滤，留空返回概要与前20张"},
                 },
                 "required": ["project_id"],
@@ -121,8 +121,8 @@ TOOL_SCHEMAS_OPENAI: List[Dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "project_id": {"type": "string", "enum": ["project-a", "project-b", "project-c"]},
-                    "keyword": {"type": "string", "description": "要检索的关键词，例如 1AH12A、液冷、巴拿马、AA-03、RPPA-05、Ouput"},
+                    "project_id": {"type": "string", "description": "项目 ID，例如 project-c、project-b、project-a 或新导入项目 ID"},
+                    "keyword": {"type": "string", "description": "要检索的关键词，例如 1AH12A、液冷、巴拿马、RPPA-05、Ouput"},
                     "sheet_id": {"type": "string", "description": "可选：限定某张子图 ID，如 project-c-S20"},
                 },
                 "required": ["project_id", "keyword"],
@@ -137,7 +137,7 @@ TOOL_SCHEMAS_OPENAI: List[Dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "project_id": {"type": "string", "enum": ["project-a", "project-b", "project-c"]},
+                    "project_id": {"type": "string", "description": "项目 ID，例如 project-c、project-b、project-a 或新导入项目 ID"},
                     "sheet_id": {"type": "string", "description": "例如 project-c-S15、project-c-S17、project-c-S19、project-c-S20、project-c-S11"},
                 },
                 "required": ["project_id", "sheet_id"],
