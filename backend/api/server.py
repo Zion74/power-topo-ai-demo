@@ -266,6 +266,8 @@ class PowerTopoHandler(BaseHTTPRequestHandler):
                         [dwg_bin, "-o", dxf_path, saved_path],
                         capture_output=True,
                         text=True,
+                        encoding="utf-8",
+                        errors="replace",
                         timeout=120,
                     )
                     if not os.path.exists(dxf_path) or os.path.getsize(dxf_path) < 100:

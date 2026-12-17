@@ -866,7 +866,11 @@
         <select id="sim-fail-select"></select>
       </div>
       <div class="field">
-        <label>2. 需要顺手合上哪个常开（NO）的备用/母联开关吗？</label>
+        <label>2. 再叠加断开第 2 个开关/设备（可选，模拟多重故障）</label>
+        <select id="sim-fail2-select"></select>
+      </div>
+      <div class="field">
+        <label>3. 需要顺手合上哪个常开（NO）的备用/母联开关吗？</label>
         <select id="sim-close-select"></select>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
@@ -999,9 +1003,27 @@
                 <label>选一台要修改的设备或开关</label>
                 <select id="edit-node-select" onchange="fillNodeForm()"></select>
               </div>
-              <div class="field">
-                <label>名称</label>
-                <input id="edit-node-name" type="text" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="field">
+                  <label>名称</label>
+                  <input id="edit-node-name" type="text" />
+                </div>
+                <div class="field">
+                  <label>设备类型</label>
+                  <select id="edit-node-type">
+                    <option value="utility_source">市电主电源</option>
+                    <option value="generator">柴油发电机</option>
+                    <option value="breaker">断路器开关</option>
+                    <option value="tie_breaker">母联开关</option>
+                    <option value="isolator">隔离开关/旁路</option>
+                    <option value="busbar">母线</option>
+                    <option value="transformer">变压器</option>
+                    <option value="ups">UPS 系统</option>
+                    <option value="ats_sts">ATS/STS 双电源切换</option>
+                    <option value="panel">配电柜/列头柜</option>
+                    <option value="load">末端负载/机柜群</option>
+                  </select>
+                </div>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <div class="field">
@@ -1031,6 +1053,12 @@
                 </div>
                 <div class="field"><label>连线说明</label><input id="edge-note" type="text" placeholder="例如：按修订单补齐 B 路馈线" /></div>
                 <button class="btn sm soft-blue" style="margin-top:10px;" onclick="submitEdgePatch()">补上这条连线</button>
+              </div>
+
+              <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--hairline);">
+                <strong style="font-size:13px;">或者删除一条错误连线</strong>
+                <div class="field"><label>选择要删除的现有连线</label><select id="edge-delete-select"></select></div>
+                <button class="btn sm soft-red" style="margin-top:8px;" onclick="submitDeleteEdgePatch()">删除所选连线</button>
               </div>
             </div>
           </details>
@@ -1874,10 +1902,19 @@
 
     function runCustomSim() {
       const failId = document.getElementById("sim-fail-select").value;
+      const failId2 = document.getElementById("sim-fail2-select").value;
       const closeId = document.getElementById("sim-close-select").value;
-      const n = STATE.bundle.topology.nodes.find(x => x.anchor_id === failId);
-      const isSw = ["breaker", "tie_breaker", "isolator", "fuse"].includes(n.node_type);
-      runDockFault(null, isSw ? [] : [failId], isSw ? [failId] : [], closeId ? [closeId] : [], `自定义：${n.name}${closeId ? ' + 合上备用开关' : ''}`);
+      const isSwType = (t) => ["breaker", "tie_breaker", "isolator", "fuse"].includes(t);
+      const failedNodes = [], openSwitches = [], names = [];
+      for (const fid of [failId, failId2]) {
+        if (!fid) continue;
+        const n = STATE.bundle.topology.nodes.find(x => x.anchor_id === fid);
+        if (!n) continue;
+        names.push(n.name);
+        if (isSwType(n.node_type)) openSwitches.push(fid);
+        else failedNodes.push(fid);
+      }
+      runDockFault(null, failedNodes, openSwitches, closeId ? [closeId] : [], `自定义：${names.join(" + ")}${closeId ? ' + 合上备用开关' : ''}`);
     }
 
     function clearCanvasMode() {
@@ -2221,6 +2258,20 @@
       if (!document.getElementById("sim-fail-select").value) {
         document.getElementById("sim-fail-select").value = "C-S15::1TR-01A";
       }
+      const fail2El = document.getElementById("sim-fail2-select");
+      if (fail2El) {
+        const prev2 = fail2El.value;
+        fail2El.innerHTML = `<option value="">不叠加第二处故障</option>` + opts;
+        if (prev2) fail2El.value = prev2;
+      }
+      const byAnchor = Object.fromEntries(nodes.map(n => [n.anchor_id, n.name]));
+      const delEdgeEl = document.getElementById("edge-delete-select");
+      if (delEdgeEl) {
+        delEdgeEl.innerHTML = STATE.bundle.topology.edges
+          .filter(e => e.stitch_status !== "human_rejected")
+          .map(e => `<option value="${e.edge_id}">${escapeHtml(byAnchor[e.from_anchor] || e.from_anchor)} → ${escapeHtml(byAnchor[e.to_anchor] || e.to_anchor)} (${e.edge_id})</option>`)
+          .join("");
+      }
       const noSw = nodes.filter(n => n.switch_state === "NO");
       document.getElementById("sim-close-select").innerHTML =
         `<option value="">不合上任何备用开关</option>` +
@@ -2233,6 +2284,8 @@
       const n = STATE.bundle.topology.nodes.find(x => x.anchor_id === id);
       if (!n) return;
       document.getElementById("edit-node-name").value = n.name;
+      const tEl = document.getElementById("edit-node-type");
+      if (tEl) tEl.value = n.node_type || "panel";
       document.getElementById("edit-node-sw").value = n.switch_state || "NA";
       document.getElementById("edit-node-rated").value = n.rated_capacity || "";
     }
@@ -2276,10 +2329,11 @@
       const id = document.getElementById("edit-node-select").value;
       const payload = {
         name: document.getElementById("edit-node-name").value.trim(),
+        node_type: document.getElementById("edit-node-type").value,
         switch_state: document.getElementById("edit-node-sw").value,
         rated_capacity: document.getElementById("edit-node-rated").value.trim(),
       };
-      const note = document.getElementById("edit-node-note").value.trim() || "手动修正设备参数";
+      const note = document.getElementById("edit-node-note").value.trim() || "手动修正设备类型/名称或参数";
       await sendPatch("update_node", id, payload, note);
     }
 
@@ -2289,6 +2343,12 @@
       if (u === v) { showToast("上游和下游不能选同一台设备"); return; }
       const note = document.getElementById("edge-note").value.trim() || "手动补齐供电连线";
       await sendPatch("add_edge", `EDGE-${Date.now()}`, { from_anchor: u, to_anchor: v, directionality: "directed" }, note);
+    }
+
+    async function submitDeleteEdgePatch() {
+      const eid = document.getElementById("edge-delete-select").value;
+      if (!eid) return;
+      await sendPatch("delete_edge", eid, {}, `手动删除错误连线 ${eid}`);
     }
 
     async function undoPatch(pid) {
